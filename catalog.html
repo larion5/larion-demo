@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ru">
-<head><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'self'; object-src 'none'"><link rel="stylesheet" href="css/demo.css?v=checkout6"><script src="js/demo.js?v=orders1"></script>
+<head><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'self'; object-src 'none'"><link rel="stylesheet" href="css/demo.css?v=real1"><script src="js/demo.js?v=real1"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#31382c">
   <title>Каталог | larion</title>
-  <link rel="stylesheet" href="css/style.css?v=catalog6">
+  <link rel="stylesheet" href="css/style.css?v=about4">
 </head>
 <body>
   <div id="page-loading" role="status" hidden>Сайт загружается…</div>
@@ -27,12 +27,9 @@
   <div id="site-header"></div>
 
   <main class="page">
-    <div class="catalog-head"><h1 class="title">Каталог</h1></div>
-    <nav class="cats" data-cats aria-label="Категории"></nav>
-    <nav class="crumbs" data-crumbs aria-label="Хлебные крошки"></nav>
+    <div class="page-head"><h1 class="title">Каталог</h1></div>
     <div class="toolbar">
-      <p class="cat-descr" data-cat-descr hidden></p>
-      <input type="search" data-search placeholder="Поиск" aria-label="Поиск по каталогу">
+      <label class="toolbar__search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="search" data-search placeholder="Поиск жабок, шляп, ковриков, мерча" aria-label="Поиск по каталогу"></label>
       <select data-sort aria-label="Сортировка">
         <option value="default">По умолчанию</option>
         <option value="price-asc">Цена: по возрастанию</option>
@@ -43,6 +40,9 @@
         <option value="oldest">Сперва старые</option>
       </select>
     </div>
+    <nav class="cats" data-cats aria-label="Категории"></nav>
+    <nav class="crumbs" data-crumbs aria-label="Хлебные крошки"></nav>
+    <aside class="cat-descr" data-cat-descr hidden aria-label="Подсказка о разделе"><img class="cat-descr__frog" src="assets/img/stickers/sparkles.png" alt="" width="72" height="72"><div class="cat-descr__bubble"><p data-cat-descr-text></p></div></aside>
     <div class="products" data-catalog></div>
     <p class="empty" data-search-empty hidden>Ничего не нашлось</p>
     <div class="availability-note" data-stock-empty hidden>
@@ -52,18 +52,37 @@
     <div class="load-more" data-load-more hidden><button class="btn btn--outline" type="button">Загрузить ещё</button></div>
 
     <section class="catalog-preorder" data-catalog-preorder hidden>
-      <p>Нет нужной жабки в&nbsp;наличии? Оформите предзаказ! Выберите дизайн, окрас и&nbsp;мордочку жабки из&nbsp;каталога предзаказа</p>
-      <a class="btn" href="preorder.html">Собрать свою жабку</a>
+      <div class="catalog-preorder__text">
+        <h2 class="title">Своя жабка</h2>
+        <p>Нет нужной жабки в&nbsp;наличии? Соберите свою: выберите позу, мордочку и&nbsp;окрас по&nbsp;фото уже слепленных жабок</p>
+        <a class="btn" href="preorder.html">Собрать свою жабку<svg class="btn__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 4.5 16.5 10 11 15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <ul class="recipe" aria-label="Жабка собирается из позы, мордочки и окраса">
+          <li class="recipe__item">
+            <img class="recipe__ico" src="assets/icons/recipe-pose.png" alt="">
+            <span>поза</span>
+          </li>
+          <li class="recipe__plus" aria-hidden="true">+</li>
+          <li class="recipe__item">
+            <img class="recipe__ico" src="assets/icons/recipe-face.png" alt="">
+            <span>мордочка</span>
+          </li>
+          <li class="recipe__plus" aria-hidden="true">+</li>
+          <li class="recipe__item">
+            <svg class="recipe__ico" viewBox="0 0 64 64" aria-hidden="true"><g stroke="#262c21" stroke-width="3"><circle cx="21" cy="22" r="15" fill="#a9bc6f"/><circle cx="43" cy="22" r="15" fill="#e7a3a3"/><circle cx="32" cy="42" r="15" fill="#9ec3d8"/></g></svg>
+            <span>окрас</span>
+          </li>
+        </ul>
     </section>
   </main>
 
   <div id="site-footer"></div>
 
-  <script src="data/catalog.js?v=catalog6"></script>
+  <script src="data/catalog.js?v=gift3"></script>
   <script src="data/photo-focus.js"></script>
   <script src="js/focus.js"></script>
-  <script src="js/layout.js?v=checkout6"></script>
+  <script src="js/layout.js?v=name1"></script>
   <script src="js/photo-placeholders.js?v=1"></script>
-  <script src="js/sheet.js?v=checkout6"></script>
+  <script src="js/sheet.js?v=helper1"></script>
 </body>
 </html>

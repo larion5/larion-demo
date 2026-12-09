@@ -15,6 +15,8 @@
   ];
   // option — свой выбор к позе (цвет клеточек у пледа), null — первый вариант, «как на фото»
   var state = { pose: data.poses[0], face: AS_POSE, color: AS_POSE, gochi: false, option: null, look: false };
+  // мордочку и окрас покупатель ещё не выбирал: по умолчанию «как на фото позы», но в галерее ничего не отмечено, а в «Ваша жабка» — «не выбрана»
+  var picked = { face: false, color: false };
   // приписка к окрасу у некоторых поз (например, антистресс: каким окрас будет на ощупь)
   function colorNote() {
     var notes = state.pose.colorNotes || [];
@@ -43,20 +45,21 @@
   }
 
   // ---------- Галерея
-  // Клик по фото или по названию выбирает. «Подробнее» на фото открывает карточку позы или фото целиком.
+  // Клик по фото или по названию выбирает. Лупа в углу фото открывает карточку позы или фото целиком.
   var gallery = root.querySelector('[data-steps]');
-  // кнопка «Случайная комбинация» встаёт справа над позами
-  var randomHtml = root.querySelector('[data-random-tpl]').innerHTML;
   function tileHtml(key, item, visual, more) {
     return '<div class="pre-opt pre-opt--' + key + (item === AS_POSE ? ' pre-opt--as-pose' : '') + '" data-step="' + key + '" data-id="' + item.id + '">' +
       '<div class="pre-opt__wrap">' +
         '<button class="pre-opt__img" type="button" data-pick aria-label="Выбрать: ' + esc(item.title) + '">' + visual + '</button>' +
-        (more === 'zoom' ? '<button class="pre-opt__more pre-opt__more--zoom" type="button" data-open aria-label="Посмотреть крупнее"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>'
-          : more ? '<button class="pre-opt__more" type="button" data-open>' + more + '</button>' : '') +
+        // лупа в правом нижнем углу фото — открыть карточку позы или фото крупно
+        (more ? '<button class="pre-opt__more" type="button" data-open aria-label="' + (more === 'zoom' ? 'Посмотреть крупнее' : 'Подробнее') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>' : '') +
       '</div>' +
-      '<button class="pre-opt__foot" type="button" data-pick aria-pressed="false">' +
-        '<span class="pre-opt__check" aria-hidden="true"></span><span class="pre-opt__title">' + esc(item.title) + (item.price ? '<small>' + money(item.price) + '</small>' : item.extra ? '<small>+' + money(item.extra) + '</small>' : '') + '</span>' +
-      '</button>' +
+      // под фото: название с ценой (выбрать)
+      '<div class="pre-opt__foot">' +
+        '<button class="pre-opt__name" type="button" data-pick aria-pressed="false">' +
+          '<span class="pre-opt__title">' + esc(item.title) + (item.price ? '<small>' + money(item.price) + '</small>' : item.extra ? '<small>+' + money(item.extra) + '</small>' : '') + '</span>' +
+        '</button>' +
+      '</div>' +
     '</div>';
   }
   function stepHtml(key, title, items, extra) {
@@ -71,7 +74,7 @@
         return tileHtml(step.key, item, '<img src="' + pic(step.key, item) + '" alt="" decoding="async"' + (visiblePose ? '' : ' loading="lazy"') + '>', item === AS_POSE ? '' : (step.key === 'pose' ? 'Подробнее' : 'zoom'));
       }).join('');
       // после поз — шаг для своего выбора к позе (экран квакбука, клеточки пледа…), виден только у таких поз
-      return stepHtml(step.key, step.title, items, i === 0 ? randomHtml : '') + (i === 0 ? stepHtml('option', '', '') : '');
+      return stepHtml(step.key, step.title, items) + (i === 0 ? stepHtml('option', '', '') : '');
     }).join('');
   }
   // Шаг «свой выбор к позе»: перерисовывается, когда меняется поза
@@ -97,6 +100,7 @@
     if (key === 'option') state.option = byId(state.pose.option.items, id);
     else state[key] = byId(stepOf(key).items, id);
     if (key === 'pose') { state.option = null; state.look = false; }
+    if (key in picked) picked[key] = true;
     update();
   }
   function openBig(key, id) {
@@ -110,7 +114,7 @@
       pick: {
         label: 'Выбрать',
         pickedLabel: 'Выбрано ✓',
-        isPicked: function (i) { return state[key] === items[i]; },
+        isPicked: function (i) { return (!(key in picked) || picked[key]) && state[key] === items[i]; },
         onPick: function (i) { select(key, items[i].id); }
       }
     });
@@ -136,9 +140,11 @@
   var popup = null, popupFrom = null;
   function closeCard() {
     if (!popup) return;
-    popup.remove();
+    // боковой шит уезжает вправо, потом удаляется
+    var sheet = popup;
+    sheet.classList.add('is-closing');
+    setTimeout(function () { sheet.remove(); }, 400);
     popup = null;
-    document.body.classList.remove('is-locked');
     if (popupFrom) popupFrom.focus();
   }
   function openCard(pose, from) {
@@ -150,11 +156,10 @@
     popup.setAttribute('role', 'dialog');
     popup.setAttribute('aria-modal', 'true');
     popup.setAttribute('aria-label', 'Поза: ' + pose.title);
-    popup.innerHTML = '<div class="popup__box" tabindex="-1">' +
-      '<button class="popup__close" type="button" data-popup-close aria-label="Закрыть"></button>' +
+    popup.innerHTML = '<button class="popup__close" type="button" data-popup-close aria-label="Закрыть"></button>' + // крестик вне прокрутки — всегда виден
+      '<div class="popup__box" tabindex="-1">' +
       '<section class="product product--popup"></section></div>';
-    document.body.appendChild(popup);
-    document.body.classList.add('is-locked');
+    document.body.appendChild(popup); // страницу не блокируем: шит сбоку, слева всё работает
     var card = popup.querySelector('.product');
     card.classList.toggle('product--one-photo', images.length < 2);
     window.LarionShop.fillProduct(card, { id: 'pose-' + pose.id, title: pose.title, price: pose.price, stock: null, category: 'zhabi', text: pose.text || '', images: images });
@@ -193,13 +198,14 @@
   gochiSwitch.addEventListener('change', function () { state.gochi = gochiSwitch.checked; update(); });
   var comment = root.querySelector('[data-comment]');
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
-  gallery.addEventListener('click', function (e) {
+  root.addEventListener('click', function (e) {
     if (!e.target.closest('[data-random]')) return;
     state.pose = pick(data.poses);
     state.face = pick(data.faces);
     state.color = pick(data.colors);
     state.option = null;
     state.look = false;
+    picked.face = picked.color = true;
     update();
   });
 
@@ -231,13 +237,14 @@
     var o = state.pose.option, cur = optionOf();
     if (o) rows.push({ key: 'option', label: o.title, title: cur.title, img: cur.image, color: cur.color, icon: cur.icon });
     rows.push(
-      { key: 'face', label: 'Мордочка', title: state.face === AS_POSE ? 'как на фото позы' : state.face.title, img: pic('face', state.face) },
-      { key: 'color', label: 'Окрас', title: state.color === AS_POSE ? 'как на фото позы' : state.color.title, img: pic('color', state.color) }
+      { key: 'face', label: 'Мордочка', title: state.face === AS_POSE ? 'как на фото позы' : state.face.title, img: pic('face', state.face), empty: !picked.face },
+      { key: 'color', label: 'Окрас', title: state.color === AS_POSE ? 'как на фото позы' : state.color.title, img: pic('color', state.color), empty: !picked.color }
     );
     return rows;
   }
   // маленькая картинка выбора: фото, цвет или значок
   function thumb(c) {
+    if (c.empty) return '<i class="pre-pick__sw pre-pick__sw--empty"></i>';
     if (c.img) return '<img src="' + c.img + '" alt="">';
     return '<i class="pre-pick__sw" style="' + (c.color ? 'background:' + c.color : '') + '">' + (c.icon || '') + '</i>';
   }
@@ -257,9 +264,10 @@
   function update() {
     // жабагочи бывает не у всех поз
     if (state.pose.noGochi) state.gochi = false;
+    gochiLabel.hidden = !!state.pose.noGochi;
     gochiSwitch.disabled = !!state.pose.noGochi;
     gochiLabel.classList.toggle('is-disabled', !!state.pose.noGochi);
-    gochiLabel.querySelector('small').textContent = state.pose.noGochi ? 'для этой позы не делается' : 'с дырочкой под шляпку, +' + data.gochiExtra + ' ₽';
+    gochiLabel.querySelector('small').textContent = state.pose.noGochi ? '' : 'с дырочкой под шляпку, +' + data.gochiExtra + ' ₽';
     var ls = state.pose.lookSwitch;
     lookBox.hidden = !ls;
     if (ls) {
@@ -277,10 +285,10 @@
     var cur = optionOf();
     [].forEach.call(gallery.querySelectorAll('.pre-opt'), function (opt) {
       var key = opt.getAttribute('data-step');
-      var sel = key === 'option' ? cur : state[key];
+      var sel = key === 'option' ? cur : key in picked && !picked[key] ? null : state[key];
       var on = !!sel && sel.id === opt.getAttribute('data-id');
       opt.classList.toggle('is-active', on);
-      opt.querySelector('.pre-opt__foot').setAttribute('aria-pressed', on ? 'true' : 'false');
+      opt.querySelector('.pre-opt__name').setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     [].forEach.call(gallery.querySelectorAll('.pre-opt--as-pose img'), function (img) {
       img.src = state.pose.photo;
@@ -289,12 +297,53 @@
     var ch = chosen();
     // «Ваша жабка»: выбранное с подписями; клик ведёт к разделу
     picks.innerHTML = ch.map(function (c) {
+      if (c.empty) return '<a class="pre-pick is-empty" href="#pre-' + c.key + '">' + thumb(c) + '<span><small>' + esc(c.label) + '</small>' + 'Как на фото позы</span></a>';
       return '<a class="pre-pick" href="#pre-' + c.key + '">' + thumb(c) + '<span><small>' + esc(c.label) + '</small>' + esc(c.title) + '</span></a>';
     }).join('') + (colorNote() ? '<p class="pre-note">' + esc(colorNote()) + '</p>' : '');
     barPicks.innerHTML = ch.map(thumb).join('');
     gochiSwitch.checked = state.gochi;
     totalEl.textContent = barTotal.textContent = money(price());
     updateOrderShortcut();
+  }
+
+  // Режим редактирования: если пришли из корзины (?edit=pre:...), восстанавливаем выбор и обновляем эту же позицию
+  var editId = '';
+  try { editId = new URLSearchParams(location.search).get('edit') || ''; } catch (e) {}
+  function loadEdit() {
+    if (!editId || !window.LarionCart || !window.LarionCart.get) { editId = ''; return; }
+    var row = window.LarionCart.get(editId);
+    if (!row) { editId = ''; return; }
+    var m = row.custom && row.custom.meta;
+    if (m) {
+      var p = byId(data.poses, m.pose);
+      if (p) state.pose = p;
+      if (state.pose.option && m.option) state.option = byId(state.pose.option.items, m.option) || null;
+      var f = m.face === 'as-pose' ? AS_POSE : byId(data.faces, m.face);
+      if (f) { state.face = f; picked.face = m.face !== 'as-pose'; }
+      var c = m.color === 'as-pose' ? AS_POSE : byId(data.colors, m.color);
+      if (c) { state.color = c; picked.color = m.color !== 'as-pose'; }
+      state.gochi = !!m.gochi;
+      state.look = !!m.look;
+      comment.value = m.wish || '';
+    } else {
+      // запасной разбор из id (для позиций, добавленных до сохранения meta)
+      var seg = editId.split(':');
+      var pPart = seg[1] || '';
+      if (/-look$/.test(pPart)) { state.look = true; pPart = pPart.replace(/-look$/, ''); }
+      var pFound = data.poses.filter(function (x) { return pPart === x.id || pPart.indexOf(x.id + '-') === 0; }).sort(function (a, b) { return b.id.length - a.id.length; })[0];
+      if (pFound) {
+        state.pose = pFound;
+        var optId = pPart.slice(pFound.id.length + 1);
+        if (pFound.option && optId) state.option = byId(pFound.option.items, optId) || null;
+      }
+      if (seg[2] && seg[2] !== 'as-pose') { var ff = byId(data.faces, seg[2]); if (ff) { state.face = ff; picked.face = true; } }
+      if (seg[3] && seg[3] !== 'as-pose') { var cc = byId(data.colors, seg[3]); if (cc) { state.color = cc; picked.color = true; } }
+      state.gochi = seg[4] === 'gochi';
+      var t = row.custom && row.custom.title || '';
+      var wm = t.match(/\nПожелания: ([^\n]+)/);
+      if (wm) comment.value = wm[1];
+    }
+    addBtn.textContent = 'Сохранить изменения';
   }
 
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); }
@@ -306,19 +355,31 @@
     if (state.look && state.pose.lookSwitch) rows.push(state.pose.lookSwitch.title);
     if (state.gochi) rows.push('Жабагочи (с дырочкой под шляпку)');
     if (wish) rows.push('Пожелания: ' + wish);
-    var title = 'Предзаказ жабки «' + state.pose.title + '»\n' + rows.join('\n');
+    var title = 'Своя жабка «' + state.pose.title + '»\n' + rows.join('\n');
     var id = ['pre', state.pose.id + (opt ? '-' + opt.id : '') + (state.look ? '-look' : ''), state.face.id, state.color.id, state.gochi ? 'gochi' : 'plain', wish ? hash(wish) : ''].join(':');
     // parts — фото всех составляющих для кабинета мастера: Лера лепит жабку по этим фото
     var parts = chosen().map(function (c) {
       var item = c.key === 'pose' ? state.pose : c.key === 'face' ? state.face : c.key === 'color' ? state.color : null;
       return { label: c.label, title: c.title, img: item ? big(c.key, item) : (c.img || '') };
     });
-    window.LarionCart.add(id, 1, { title: title, price: price(), image: state.pose.photo, parts: parts });
-    addBtn.textContent = 'Добавлено';
-    setTimeout(function () { addBtn.textContent = 'Добавить в корзину'; }, 1200);
+    var meta = { pose: state.pose.id, option: opt ? opt.id : null, face: state.face.id, color: state.color.id, gochi: !!state.gochi, look: !!state.look, wish: wish };
+    var custom = { title: title, price: price(), image: state.pose.photo, parts: parts, meta: meta };
+    if (editId && window.LarionCart.replace) {
+      window.LarionCart.replace(editId, id, custom);
+      editId = id;
+      try { history.replaceState(null, '', 'preorder.html?edit=' + encodeURIComponent(id)); } catch (e) {}
+      addBtn.textContent = 'Сохранено';
+      setTimeout(function () { addBtn.textContent = 'Сохранить изменения'; }, 1200);
+      window.LarionCart.open();
+    } else {
+      window.LarionCart.add(id, 1, custom);
+      addBtn.textContent = 'Добавлено';
+      setTimeout(function () { addBtn.textContent = 'Добавить в корзину'; }, 1200);
+    }
   });
 
   build();
+  loadEdit();
   update();
 
   // ---------- Внизу: «Не забудьте добавить в заказ» — коврики и шляпы из каталога

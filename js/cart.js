@@ -86,6 +86,8 @@
     '<button class="cart__close" type="button" data-cart-close aria-label="Закрыть">Закрыть</button>' +
     '<div class="cart__box">' +
       '<h2 id="cart-title" data-cart-title>Ваш заказ:</h2>' +
+      // переключалка «Корзина / Мои заказы» — появляется, когда есть история заказов
+      '<div class="cart__tabs" data-cart-tabs hidden><button type="button" class="is-active" data-cart-tab="cart">Корзина</button><button type="button" data-cart-tab="orders">Мои заказы</button></div>' +
       '<div data-cart-items></div>' +
       '<div class="cart__warn" data-cart-warn hidden>' +
         '<p><b>Шляпку можно надеть только на жабагочи</b> (жабку с дырочкой на голове), а её в корзине нет. Добавим?</p>' +
@@ -101,14 +103,15 @@
         '<div class="cart__sum" data-cart-sum></div>' +
         // Порядок по просьбе Леры: почта (чек и вся информация), получатель для пункта выдачи, комментарий.
         // Где удобнее связаться (Телеграм / ВК) покупатель выбирает уже после заказа — кнопками в сообщении «Спасибо».
-        '<label class="field"><span>Ваша почта (email)</span><input name="email" type="email" autocomplete="email" inputmode="email" required><small class="field__hint">Демо: письма не отправляются; используйте вымышленные данные</small><small class="field__error">Укажите почту, например name@mail.ru</small></label>' +
+        '<h3 class="cart__sec">Контакты</h3>' +
+        '<label class="field"><span class="cart__vh">Электронная почта</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="Электронная почта" required><small class="field__hint">Сюда придёт чек и всё о заказе</small><small class="field__error">Укажите почту, например name@mail.ru</small></label>' +
         // Доставка — отдельной рамкой (просьба Леры). Два варианта: пункт выдачи СДЭК (договор Леры, цена сразу) или
         // «Другой способ — договоримся» (оплачиваются только товары, доставку Лера считает сама). СДЭК — первым и по умолчанию.
         // Предзаказ выбирает пункт так же: у СДЭК нет срока на отправку, заказ в СДЭК создаётся, когда жабка готова.
         // в корзине одни сертификаты — рамки доставки нет совсем, только эта плашка (просьба Леры)
         '<p class="ship__info" data-ship-gift hidden>Сертификат придёт на почту картинкой — доставка не нужна.</p>' +
         '<fieldset class="ship" data-ship><legend>Доставка</legend>' +
-          '<p class="ship__info" data-ship-later hidden>Жабку с предзаказа я слеплю за 1–3 недели и отправлю, когда всё будет готово.</p>' +
+          '<p class="ship__info" data-ship-later hidden>Вашу жабку я слеплю за 1–3 недели и отправлю, когда всё будет готово.</p>' +
           '<div class="ship__ways" data-ship-ways>' +
             '<label class="ship__way"><input type="radio" name="shipWay" value="cdek" checked><span><b>В пункт выдачи СДЭК</b><small>Стоимость посчитается сразу</small></span></label>' +
             // Пункт выдачи СДЭК — сразу под своим вариантом (заметка Леры): город → пункт на карте или в списке, потом адрес и цена
@@ -123,12 +126,10 @@
             '<select name="phoneCc" aria-label="Страна телефона"><option value="ru">Россия +7</option><option value="by">Беларусь +375</option><option value="kz">Казахстан +7</option></select></span>' +
             '<input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(000) 000-00-00" required></span><small class="field__hint" data-phone-hint>СДЭК пришлёт СМС с кодом, когда посылка приедет</small><small class="field__error" data-phone-error>Укажите номер из 10 цифр</small></label>' +
         '</fieldset>' +
-        '<label class="field"><span>Комментарий к заказу</span><textarea name="comment" rows="2" maxlength="1000" placeholder="Например: это подарок, оберните заказ ленточкой"></textarea></label>' +
-        '<label class="consent" data-preorder-consent hidden><input name="preorderConsent" type="checkbox"><span>Я осознаю, что это ручная работа и готовое изделие будет немного отличаться от заявленной картинки</span></label>' +
-        '<div class="consent"><input name="consent" type="checkbox" required aria-labelledby="consent-text"><span id="consent-text">Я даю <a href="soglasie.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> по <a href="privacy.html" target="_blank" rel="noopener">политике</a>' +
-          // согласие на ПДн — отдельной галочкой и отдельным документом (152-ФЗ с 01.09.2025), оферта принимается оформлением заказа (строка под галочкой)
-          '<span class="consent__offer">Оформляя заказ, вы принимаете условия <a href="oferta.html" target="_blank" rel="noopener">публичной оферты</a>.</span></span></div>' +
+        '<h3 class="cart__sec">Комментарий</h3>' +
+        '<label class="field"><span class="cart__vh">Комментарий к заказу</span><textarea name="comment" rows="2" maxlength="1000" placeholder="Например: это подарок, оберните заказ ленточкой"></textarea></label>' +
         // Оплата подарочным сертификатом: номер → проверка на сервере → скидка до остатка на сертификате
+        '<h3 class="cart__sec">Оплата</h3>' +
         '<div class="cert-pay" data-cert>' +
           '<button type="button" class="cert-pay__open" data-cert-open>Есть подарочный сертификат?</button>' +
           '<div class="cert-pay__form" data-cert-form hidden><input type="text" placeholder="DEMO500" autocomplete="off" spellcheck="false" data-cert-input aria-label="Номер сертификата"><button type="button" class="btn" data-cert-apply>Применить</button></div>' +
@@ -137,9 +138,13 @@
         // суммы — в своей рамке, чтобы не сливались с текстом выше (просьба Леры)
         '<div class="cart__sums"><div class="cart__lines" data-cart-lines></div>' +
         '<div class="cart__total"><span>Итого</span><span data-cart-total></span></div></div>' +
+        '<label class="consent" data-preorder-consent hidden><input name="preorderConsent" type="checkbox"><span>Я осознаю, что это ручная работа и готовое изделие будет немного отличаться от заявленной картинки</span></label>' +
+        '<div class="consent"><input name="consent" type="checkbox" required aria-labelledby="consent-text"><span id="consent-text">Я даю <a href="soglasie.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> по <a href="privacy.html" target="_blank" rel="noopener">политике</a>' +
+          // согласие на ПДн — отдельной галочкой и отдельным документом (152-ФЗ с 01.09.2025), оферта принимается оформлением заказа (строка под галочкой)
+          '</span></div>' +
         '<p class="cart__note" data-cart-note role="status" hidden></p>' +
-        '<button class="cart__demo-example" type="button" data-demo-checkout>Заполнить пример заказа</button>' +
-        '<button class="btn" type="submit">Проверить оформление — демо</button>' +
+        '<button class="btn" type="submit">Оформить заказ</button>' +
+        '<p class="cart__offer">Оформляя заказ, вы принимаете условия <a href="oferta.html" target="_blank" rel="noopener">публичной оферты</a>.</p>' +
       '</form>' +
       '<div class="cart__note" data-demo-confirmation hidden>' +
         '<span class="cart__thanks" tabindex="-1">Спасибо! Заказ <b>№ <span data-demo-order-number></span></b> принят!</span>' +
@@ -150,7 +155,6 @@
           '<button type="button" class="cart__chat" data-demo-way="Телеграм">телеграмм</button>' +
           '<button type="button" class="cart__chat" data-demo-way="ВКонтакте">вконтакте</button>' +
         '</span>' +
-        '<small class="cart__chat-copied">Демо · письма и заказы не отправляются.</small>' +
         '<span class="cart__chat-copied" role="status" hidden></span>' +
         '<textarea data-demo-message aria-label="Сообщение с номером заказа" rows="3" readonly hidden></textarea>' +
       '</div>' +
@@ -219,6 +223,13 @@
   var confirmation = root.querySelector('[data-demo-confirmation]');
   var orderNumber = confirmation.querySelector('[data-demo-order-number]');
   var orderHistory = root.querySelector('[data-demo-orders]');
+  var tabs = root.querySelector('[data-cart-tabs]'), currentTab = 'cart';
+  function setTab(t) {
+    currentTab = t;
+    root.querySelector('.cart__box').classList.toggle('is-orders', t === 'orders');
+    tabs.querySelectorAll('[data-cart-tab]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-cart-tab') === t); });
+  }
+  tabs.addEventListener('click', function (e) { var b = e.target.closest('[data-cart-tab]'); if (b) setTab(b.getAttribute('data-cart-tab')); });
   var checkoutTotal;
   var contactUrls = {
     'Телеграм': 'https://t.me/larionart5?direct',
@@ -268,7 +279,7 @@
   // первая строка названия — жирная, остальные (выбор предзаказа) — обычным мелким списком
   // из корзины — на карточку товара (заметка Леры): вариант и набор — на свой товар, предзаказ — на страницу предзаказа
   function itemUrl(id) {
-    if (/^pre:/.test(id)) return 'preorder.html';
+    if (/^pre:/.test(id)) return 'preorder.html?edit=' + encodeURIComponent(id);
     if (/^gift:/.test(id)) { var gp = products.filter(function (x) { return x.giftcard; })[0]; return gp ? 'product.html?id=' + gp.id : 'catalog.html'; }
     return 'product.html?id=' + encodeURIComponent(/^set:/.test(id) ? id.split(':')[1] : id.split(':')[0]);
   }
@@ -330,7 +341,7 @@
         ? '<b>У вас тут только коврики, может добавим жабок?</b>'
         : tipKind === 'hat'
         ? '<b>Может, шляпку? 🎩</b> В подарок к жабагочи идёт случайная шляпка до 250 ₽, но можете выбрать и сами!'
-        : '<b>Может, коврик?</b> Чтобы жопка жабки не мёрзла 🐸';
+        : '<b>Может, коврик?</b> Чтобы жопка жабки не мёрзла';
       var link = tip.querySelector('[data-tip-link]');
       link.href = 'catalog.html?cat=' + ({ frog: 'zhabi', hat: 'shlyapi', mat: 'kovriki' })[tipKind];
       link.textContent = ({ frog: 'Да, добавим жабок', hat: 'Выбрать шляпку', mat: 'Выбрать коврик' })[tipKind];
@@ -341,7 +352,7 @@
     // пустая корзина — заголовок «Корзина», с товарами — «Ваш заказ:» (заметка Леры: пустая была совсем без заголовка)
     root.querySelector('[data-cart-title]').textContent = rows.length ? 'Ваш заказ:' : 'Корзина';
     form.hidden = items.length === 0;
-    root.querySelector('[data-cart-sum]').textContent = 'Сумма: ' + money(total);
+    root.querySelector('[data-cart-sum]').innerHTML = '<span>Сумма</span><span>' + money(total) + '</span>';
     // итог: товары + доставка (когда выбран пункт выдачи и цена посчитана)
     // с предзаказом — приписка, что отправка после изготовления; «Другой способ» — доставку считают потом
     var other = shipWay() === 'other';
@@ -370,15 +381,28 @@
     lastGoods = items.map(function (i) { return { id: i.id, qty: i.qty }; });
 
     showOrders(items);
-    // Кнопки покупки: когда в корзине весь остаток, добавить ещё нельзя.
-    document.querySelectorAll('[data-add]').forEach(function (btn) {
-      if (btn.getAttribute('data-flash')) return;
-      if (!btn.getAttribute('data-label')) btn.setAttribute('data-label', btn.textContent);
-      var id = btn.getAttribute('data-add');
+    // Кнопки покупки: как только товар в корзине, вместо кнопки — степпер «− N в корзине +».
+    document.querySelectorAll('[data-add], [data-add-opt][data-opt-id]').forEach(function (btn) {
+      var id = btn.getAttribute('data-add') || btn.getAttribute('data-opt-id');
       var row = items.filter(function (i) { return i.id === id; })[0];
-      var full = !!row && row.qty >= maxQty(productOf(row));
-      btn.classList.toggle('is-full', full);
-      btn.textContent = full ? 'Уже в корзине' : btn.getAttribute('data-label');
+      var step = btn.nextElementSibling && btn.nextElementSibling.classList.contains('qty-step') ? btn.nextElementSibling : null;
+      if (!row) {
+        if (step) step.remove();
+        btn.hidden = false;
+        return;
+      }
+      if (!step) {
+        step = document.createElement('div');
+        step.className = 'btn qty-step';
+        step.setAttribute('data-step-for', id);
+        step.innerHTML = '<button class="qty-step__btn" type="button" data-step="-1" aria-label="Убрать одну">−</button>' +
+          '<span class="qty-step__n" aria-live="polite"></span>' +
+          '<button class="qty-step__btn" type="button" data-step="1" aria-label="Добавить ещё">+</button>';
+        btn.after(step);
+      }
+      step.querySelector('.qty-step__n').textContent = row.qty;
+      step.querySelector('[data-step="1"]').classList.toggle('is-max', row.qty >= maxQty(productOf(row)));
+      btn.hidden = true;
     });
     window.dispatchEvent(new Event('larion-cart-change'));
   }
@@ -389,15 +413,18 @@
     closeButton.hidden = false;
     var orders = readOrders();
     orderHistory.hidden = !orders.length;
+    orderHistory.open = true;
+    setTab(orders.length ? currentTab : 'cart');
+    tabs.hidden = !orders.length;
     orderHistory.querySelector('[data-demo-orders-list]').innerHTML = orders.map(function (order) {
       var number = esc(order.number);
       var date = new Date(order.at).toLocaleDateString('ru-RU');
-      return '<li data-order-number="' + number + '"><b>Заказ № ' + number + '</b> <small>' + date + '</small>' +
+      return '<li data-order-number="' + number + '"><div class="cart__history-head"><b>Заказ № ' + number + '</b><small>' + date + '</small></div>' +
         (Array.isArray(order.items) ?
           '<ul class="cart__history-items">' + order.items.map(function (item) {
             return '<li><img src="' + esc(item.image) + '" alt="" loading="lazy"><div>' +
               titleHtml(esc(item.title)) + '<div>' + Number(item.qty) + ' шт. · ' + money(Number(item.sum)) + '</div></div></li>';
-          }).join('') + '</ul><div><b>Итого: ' + money(order.total) + '</b></div>' :
+          }).join('') + '</ul><div class="cart__history-total"><span>Итого</span><span>' + money(order.total) + '</span></div>' :
           '<small>Состав этого заказа не сохранился.</small>') +
         '<span class="cart__chats">' +
           '<button type="button" class="cart__chat" data-demo-way="Телеграм">Написать в телеграмм</button>' +
@@ -411,6 +438,8 @@
     root.querySelector('[data-cart-title]').textContent = 'Последний шаг';
     elEmpty.hidden = true;
     orderHistory.hidden = true;
+    tabs.hidden = true;
+    setTab('cart');
     contactPending = true;
     closeButton.hidden = true;
   }
@@ -554,19 +583,17 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-cart-open]')) open();
     var addBtn = e.target.closest('[data-add]');
-    if (addBtn && addBtn.classList.contains('is-full')) {
-      var fp = find(addBtn.getAttribute('data-add'));
-      window.LarionSay(fp && fp.stock === 1 ? 'Она одна, и уже в вашей корзине' : 'В корзине уже всё, что есть в наличии');
-      return;
-    }
-    if (addBtn) {
-      addBtn.setAttribute('data-flash', '1');
-      add(addBtn.getAttribute('data-add'));
-      addBtn.textContent = 'Добавлено';
-      setTimeout(function () {
-        addBtn.removeAttribute('data-flash');
-        render();
-      }, 1100);
+    if (addBtn) add(addBtn.getAttribute('data-add')); // сразу превращается в степпер, без «Добавлено»
+    var stepBtn = e.target.closest('.qty-step [data-step]');
+    if (stepBtn) {
+      var sid = stepBtn.closest('.qty-step').getAttribute('data-step-for');
+      var srow = rowById(sid);
+      if (!srow) return;
+      if (stepBtn.getAttribute('data-step') === '1') {
+        var smx = maxQty(productOf(srow));
+        if (srow.qty >= smx) return window.LarionSay(smx === 1 ? 'Она одна, и уже в вашей корзине' : 'Больше нет: в наличии всего ' + smx + ' шт');
+        setQty(sid, srow.qty + 1);
+      } else setQty(sid, srow.qty - 1);
     }
   });
 
@@ -746,9 +773,9 @@
       picker = document.createElement('div');
       picker.className = 'pvz';
       picker.innerHTML = '<div class="pvz__box" role="dialog" aria-label="Пункт выдачи СДЭК">' +
-        '<div class="pvz__head"><b>Где удобно забрать посылку?</b><button type="button" class="pvz__close" aria-label="Закрыть">✕</button></div>' +
+        '<div class="pvz__head"><b>Где удобно забрать посылку?</b><button type="button" class="pvz__close" aria-label="Закрыть"></button></div>' +
         '<div class="pvz__body">' +
-          '<label class="field"><span>Город</span><input type="text" data-pvz-city autocomplete="off" placeholder="Начните писать: Казань"></label>' +
+          '<label class="field"><span class="cart__vh">Город</span><input type="text" data-pvz-city autocomplete="off" data-1p-ignore placeholder="Город, например Казань"></label>' +
           '<div class="pvz__cities" data-pvz-cities></div>' +
           '<div data-pvz-step2 hidden>' +
             // карта Яндекса (если в настройках есть ключ карты), без ключа — только список
@@ -829,7 +856,7 @@
       filter.addEventListener('input', drawPoints);
       q('[data-pvz-near]').addEventListener('click', function () {
         if (!navigator.geolocation) return;
-        return window.LarionSay('Демо: геолокация отключена. Выберите вымышленный пункт.');
+        return window.LarionSay('Геолокация недоступна — выберите пункт в списке.');
         navigator.geolocation.getCurrentPosition(function (pos) {
           here = { lat: pos.coords.latitude, lon: pos.coords.longitude };
           if (ymap) ymap.setCenter([here.lat, here.lon], 14, { duration: 300 });
@@ -907,7 +934,7 @@
     root.querySelector('[data-cert-open]').hidden = !!cert || !root.querySelector('[data-cert-form]').hidden;
     if (cert) root.querySelector('[data-cert-form]').hidden = true;
     on.hidden = !cert;
-    if (cert) on.innerHTML = '<div><b>Сертификат ' + esc(cert.code) + '</b><span>' + (off ? 'Демо-вычет ' + money(off) + ', на нём останется ' + money(cert.balance - off) : 'На нём ' + money(cert.balance)) + '</span></div>' +
+    if (cert) on.innerHTML = '<div><b>Сертификат ' + esc(cert.code) + '</b><span>' + (off ? 'Вычет ' + money(off) + ', на нём останется ' + money(cert.balance - off) : 'На нём ' + money(cert.balance)) + '</span></div>' +
       '<button type="button" class="round-btn" data-cert-off aria-label="Убрать сертификат"><i class="ico ico--del"></i></button>';
   }
   root.addEventListener('click', function (e) {
@@ -955,5 +982,21 @@
   render();
   // Сколько штук товара уже в корзине (0 — нет).
   function qtyOf(id) { var row = rowById(id); return row ? row.qty : 0; }
-  window.LarionCart = { add: add, canAdd: canAdd, qtyOf: qtyOf, open: open, money: money, refresh: render };
+  function replace(oldId, newId, custom) {
+    var items = read();
+    var idx = -1;
+    for (var i = 0; i < items.length; i++) if (items[i].id === oldId) { idx = i; break; }
+    if (idx < 0) return add(newId, 1, custom);
+    var qty = items[idx].qty || 1;
+    if (oldId !== newId) {
+      var dup = items.filter(function (x) { return x.id === newId; })[0];
+      if (dup) { dup.qty += qty; dup.custom = custom; items.splice(idx, 1); }
+      else items[idx] = { id: newId, qty: qty, custom: custom };
+    } else {
+      items[idx].custom = custom;
+    }
+    write(items);
+    render();
+  }
+  window.LarionCart = { add: add, canAdd: canAdd, qtyOf: qtyOf, get: rowById, replace: replace, open: open, money: money, refresh: render };
 })();

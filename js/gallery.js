@@ -172,6 +172,7 @@
     if (PARTS.indexOf(part) === -1) part = 'hunt';
     PARTS.forEach(function (p) {
       document.querySelector('[data-part="' + p + '"]').hidden = p !== part;
+      document.querySelector('[data-lead="' + p + '"]').hidden = p !== part;
       var a = tabs.querySelector('[data-tab="' + p + '"]');
       a.classList.toggle('is-active', p === part);
       a.setAttribute('aria-current', p === part ? 'page' : 'false');
@@ -184,7 +185,7 @@
     if (!a) return;
     e.preventDefault();
     var part = a.getAttribute('data-tab');
-    // где начинаются вкладки (заголовок «Галерея» над ними) — считаем до переключения, пока страница длинная
+    // где начинаются вкладки (текст раздела над ними) — считаем до переключения, пока страница длинная
     var head = document.querySelector('.gal-head');
     var start = head.getBoundingClientRect().bottom + window.pageYOffset;
     var tabsTop = parseFloat(getComputedStyle(tabs).top) || 0;
@@ -197,4 +198,13 @@
   window.addEventListener('hashchange', function () { show(location.hash.slice(1), true); });
   var initial = location.hash.slice(1);
   show(initial, PARTS.indexOf(initial) !== -1);
+
+  // вкладки прилипли к шапке — под ними мягкий фейд вместо резкого обреза (css/gallery.css)
+  var mark = document.createElement('div');
+  mark.setAttribute('aria-hidden', 'true');
+  tabs.parentNode.insertBefore(mark, tabs);
+  function stuck() { tabs.classList.toggle('is-stuck', mark.getBoundingClientRect().top < (parseFloat(getComputedStyle(tabs).top) || 0) - 1); }
+  window.addEventListener('scroll', stuck, { passive: true });
+  window.addEventListener('resize', stuck);
+  stuck();
 })();

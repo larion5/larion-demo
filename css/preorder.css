@@ -1,95 +1,116 @@
 /* Предзаказ: preorder.html, логика в js/preorder.js
    Галерея настоящих фото (позы, мордочки, окрасы) и справа «Ваша жабка» — всегда на виду. */
 /* Заголовок по центру, как на других страницах; описание слева под ним */
-.pre-head { padding: 40px var(--gutter) 0; }
+.pre-head { padding: var(--page-top) var(--gutter) 0; }
 .pre-head .title { text-align: center; }
 .pre-head p { max-width: 1100px; margin: 18px 0 0; text-align: left; }
 .pre-pause-art {
-  --pause-photo-width: min(330px, 42vw);
+  --pause-photo-width: min(330px, calc(42 * var(--vw)));
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--pause-photo-width) minmax(0, 1fr);
   align-items: center;
   overflow: clip;
   padding-bottom: 20px;
 }
-.pre-pause-art img { width: 100%; height: auto; border-radius: var(--radius); }
+.pre-pause-art img { width: 100%; height: auto; border-radius: var(--radius); corner-shape: squircle; }
 .pre-pause-art span {
   color: var(--ink);
   opacity: .3;
-  font: 700 min(calc((100vw - var(--pause-photo-width)) / 7), 180px)/1 'Krug', 'Cruinn', Arial, sans-serif;
+  font: 400 min(calc((min(100vw, var(--max)) - var(--pause-photo-width)) / 7), 180px)/1 'Krug', Arial, sans-serif;
   letter-spacing: -.04em;
   white-space: nowrap;
 }
 .pre-pause-art span:first-child { justify-self: end; padding-right: .08em; }
 .pre-pause-art span:last-child { padding-left: .08em; }
 
-.pre { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; padding: 24px var(--gutter) 0; }
+/* Сетка как в конструкторе: слева заголовок с подводкой и галерея, справа «Ваша жабка» во всю высоту */
+.pre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); grid-template-rows: auto 1fr; column-gap: 40px; row-gap: 32px; align-items: start; padding: var(--page-top) var(--gutter) 0; }
+.pre > .pre-head { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 14px; padding: 0; }
+.pre > .pre-head .title { margin: 0; font-size: 52px; line-height: 1; text-align: left; }
+.pre > .pre-head p { max-width: 820px; margin: 0; color: var(--ink); font-size: 20px; font-weight: 400; line-height: 1.4; }
+@media (max-width: 639px) { .pre > .pre-head p { font-size: 16px; } }
+.pre__gallery { grid-column: 1; grid-row: 2; min-width: 0; }
+.pre-bar { grid-column: 1 / -1; }
 
 /* ---------- Галерея */
 .pre__gallery { display: flex; flex-direction: column; gap: 36px; }
 .pre-step { scroll-margin-top: calc(var(--header-h) + 16px); }
 .pre-step__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-.pre-step__title { display: flex; align-items: baseline; gap: 12px; margin: 0; font-family: inherit; font-size: 26px; font-weight: 400; }
-.pre-step__title span { display: inline-flex; align-items: center; justify-content: center; align-self: center; width: 32px; height: 32px; border-radius: 50%; background: var(--olive); font-size: 17px; }
-.pre-step__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+.pre-step__title { display: flex; align-items: center; gap: 14px; margin: 0; font-family: var(--font-accent); font-size: var(--fs-subtitle); font-weight: 800; line-height: 1.2; } /* как подзаголовки на главной («Размер фигурок») */
+.pre-step__title span { display: inline-flex; align-items: center; justify-content: center; width: 1.4em; height: 1.4em; flex: none; padding: 0; line-height: 1; font-family: 'Nunito', Arial, sans-serif; font-variant-numeric: tabular-nums; border-radius: var(--radius-btn); corner-shape: squircle; background: var(--forest); color: var(--white); font-size: .8em; font-weight: 800; } /* номер шага на тёмной плашке, цифра ровно по центру */
+.pre-sum label[hidden] { display: none; }
+.pre-step__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 28px 14px; } /* больше воздуха под подписями */
 .pre-step--color .pre-step__list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 
 .pre-opt { display: flex; flex-direction: column; gap: 8px; }
 /* фото: клик открывает его во весь экран */
-.pre-opt__img { position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden; border-radius: 16px; aspect-ratio: 3 / 4; background: #e6e3da; outline: 3px solid transparent; outline-offset: 2px; cursor: pointer; transition: outline-color .15s; }
+.pre-opt__img { position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden; border-radius: var(--radius); corner-shape: squircle; aspect-ratio: 3 / 4; background: #e6e3da; cursor: pointer; }
+/* рамка выбора — оливковая и внутри фото, чтобы не вылезать за сетку */
+.pre-opt__img::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; box-shadow: inset 0 0 0 4px transparent; pointer-events: none; transition: box-shadow .5s ease; }
+.pre-opt:not(.is-active) :is(.pre-opt__img:hover, .pre-opt__wrap:hover .pre-opt__img)::after { box-shadow: inset 0 0 0 4px var(--olive), inset 0 0 0 7px var(--white); transition-duration: 0s; } /* ховер — светлая оливковая рамка */
 .pre-opt--face .pre-opt__img { aspect-ratio: 4 / 3; }
 .pre-opt--color .pre-opt__img { aspect-ratio: 1; }
 .pre-opt__img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
 .pre-opt__img:hover img { transform: scale(1.04); }
 /* «Как на фото» в мордочке — лицо позы крупнее */
 .pre-opt--face.pre-opt--as-pose .pre-opt__img img { object-position: 50% 45%; transform: scale(1.6); }
-.pre-opt.is-active .pre-opt__img { outline-color: var(--ink); }
+.pre-opt.is-active .pre-opt__img::after { box-shadow: inset 0 0 0 4px var(--forest), inset 0 0 0 7px var(--white); } /* выбранная — тёмная рамка и белая полоска между ней и фото */
 /* под фото: название и кружок выбора */
-.pre-opt__foot { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 16px; line-height: 1.2; color: var(--ink); text-align: left; cursor: pointer; }
-.pre-opt__check { flex: none; width: 28px; height: 28px; border: 2px solid #b9b6ac; border-radius: 50%; background: #fff; transition: background .15s, border-color .15s; }
-.pre-opt__title small { display: block; margin-top: 2px; font-size: 14px; color: #6c6a64; }
-.pre-opt__foot:hover .pre-opt__check { border-color: var(--ink); }
-.pre-opt.is-active .pre-opt__check { border-color: var(--ink); background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f2ed' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.pre-opt__foot { display: flex; align-items: flex-start; gap: 8px; }
+.pre-opt__name { flex: 1 1 auto; min-width: 0; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--ink); text-align: left; cursor: pointer; }
+.pre-opt__check { flex: none; width: 28px; height: 28px; border: 2px solid #b9b6ac; border-radius: 50%; corner-shape: round; background: #fff; transition: background .15s, border-color .15s; }
+.pre-opt__title small { display: block; margin-top: 4px; font-size: 18px; font-weight: 400; color: #55534d; }
+.pre-opt.is-active .pre-opt__check { border-color: var(--ink); background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf8ef' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 16px no-repeat; }
 /* ---------- «Ваша жабка» */
-.pre__side { position: sticky; top: calc(var(--header-h) + 16px); }
-.pre-sum { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: var(--radius); background: #ebe8e0; }
-.pre-sum__title { margin: 0; font-family: inherit; font-size: 22px; font-weight: 400; }
-.pre__random { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 999px; background: #ebe8e0; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
-.pre__random:hover { background: #e2dfd5; }
-.pre__random svg { width: 18px; height: 18px; }
-.pre-picks { display: flex; flex-direction: column; gap: 8px; }
-.pre-pick { display: flex; align-items: center; gap: 12px; padding: 6px; border-radius: 14px; background: var(--paper); color: var(--ink); text-decoration: none; }
-.pre-pick:hover { background: #fff; }
-.pre-pick img { flex: none; width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
-.pre-pick span { font-size: 16px; line-height: 1.2; }
-.pre-pick small { display: block; font-size: 13px; color: #6c6a64; }
+.pre__side { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; gap: 10px; position: sticky; top: calc(var(--header-h) + 20px); }
+.pre-sum { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: var(--radius); corner-shape: squircle; background: var(--white); }
+.pre-sum__title { margin: 0; font-family: var(--font-accent); font-size: 22px; font-weight: 400; }
+/* «Случайная комбинация» — как в конструкторе: белая кнопка во всю ширину над «Ваша жабка» */
+.pre__random { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: var(--btn-h); padding: 0 24px; border: 0; border-radius: var(--radius); corner-shape: squircle; background: var(--white); color: var(--ink); font: inherit; font-size: var(--btn-fs); font-weight: 700; line-height: 1.2; cursor: pointer; transition: color .5s ease, transform .2s ease; }
+.pre__random:hover { color: rgba(38, 44, 33, .55); transition-duration: 0s, .2s; }
+.pre__random:active { transform: scale(.97); }
+.pre__random svg { flex: none; width: 26px; height: 26px; }
+.pre-picks { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; } /* отступ перед плашкой «Жабагочи», как после пожеланий */
+/* выбранное — без подложек: картинка и подпись; ховер — подпись бледнеет */
+.pre-pick { display: flex; align-items: center; gap: 14px; color: var(--ink); text-decoration: none; }
+.pre-pick > span { transition: opacity .5s ease; }
+.pre-pick:hover > span { opacity: .55; transition-duration: 0s; }
+/* мордочка/окрас ещё не выбраны — пустой квадратик и серый текст */
+.pre-pick.is-empty > span { color: #8f8d87; font-weight: 400; } /* невыбранная строка целиком серая */
+.pre-pick__sw--empty { background: none; border: 2.5px dashed #c4c1b6; } /* пунктир заметнее: толще — длиннее штрих и зазор */
+.pre-pick img { flex: none; width: 64px; height: 64px; border-radius: 14px; object-fit: cover; }
+.pre-pick span { font-size: 20px; font-weight: 600; line-height: 1.3; } /* как в наборе конструктора */
+.pre-pick small { display: block; font-size: 14px; font-weight: 600; color: #8f8d87; }
 .pre-picks__extra { margin: 0; font-size: 14px; color: #6c6a64; }
-.pre-wish { display: block; font-size: 14px; color: #6c6a64; }
-.pre-wish textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid #d4d1c6; border-radius: 10px; background: #fff; font: inherit; font-size: 15px; color: var(--ink); resize: vertical; }
-.pre-sum__total { display: flex; justify-content: space-between; align-items: baseline; font-size: 22px; }
-.pre-sum .btn { width: 100%; min-height: 54px; }
+.pre-wish { display: block; }
+.pre-wish textarea { display: block; width: 100%; padding: 12px 14px; border: 2px solid #dcd9d0; border-radius: 14px; background: #fff; font: inherit; font-size: 16px; color: var(--ink); resize: vertical; outline: none; transition: border-color .5s ease; }
+.pre-wish textarea:hover, .pre-wish textarea:focus { border-color: var(--olive); transition-duration: 0s; }
+.pre-sum__total { display: flex; justify-content: space-between; align-items: baseline; font-size: 22px; font-weight: 700; }
+.pre-sum .btn { width: 100%; }
 /* срок изготовления */
-.pre-head__time { font-weight: 400; white-space: nowrap; padding: 0 6px; border-radius: 6px; background: var(--olive); }
-.pre-sum__time { margin: -4px 0 0; font-size: 14px; color: #6c6a64; text-align: center; }
+.pre-head__time { font-weight: 700; white-space: nowrap; padding: 0 6px; border-radius: 6px; background: var(--olive-light); }
+.pre-sum__term { display: flex; justify-content: space-between; align-items: baseline; margin: -8px 0 8px; font-size: 16px; color: #6c6a64; } /* под «Итого»: срок изготовления, мельче */
 
 /* Переключатель «Жабагочи» */
-.switch { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--paper); cursor: pointer; font-size: 16px; line-height: 1.2; }
-.switch small { display: block; margin-top: 2px; font-size: 12px; color: #6c6a64; }
+/* переключатели и «свой выбор» — обводкой вместо подложки */
+.switch { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--olive-light); cursor: pointer; font-size: 20px; font-weight: 600; line-height: 1.3; }
+.switch small { display: block; margin-top: 3px; font-size: 17px; font-weight: 400; color: #55534d; }
 .switch input { position: absolute; opacity: 0; pointer-events: none; }
-.switch__track { position: relative; flex: none; width: 40px; height: 24px; border-radius: 999px; background: #d4d1c6; transition: background .2s; }
-.switch__track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: transform .2s; }
-.switch input:checked + .switch__track { background: var(--olive); }
-.switch input:checked + .switch__track::after { transform: translateX(16px); }
+.switch__track { order: 2; position: relative; flex: none; width: 46px; height: 26px; margin-left: auto; border-radius: 999px; corner-shape: round; background: #fff; box-shadow: none; transition: background .2s, box-shadow .2s; }
+.switch__track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; corner-shape: round; background: #c9c6bc; transition: transform .2s, background .2s; }
+.switch input:checked + .switch__track { background: var(--forest); box-shadow: none; } /* включён — тёмный, как выбранное */
+.switch input:checked + .switch__track::after { background: #fff; }
+.switch input:checked + .switch__track::after { transform: translateX(20px); }
 .switch input:focus-visible + .switch__track { outline: 2px solid var(--ink); outline-offset: 2px; }
 .switch.is-disabled { opacity: .55; cursor: default; }
 .switch[hidden] { display: none; }
 
 /* Свой выбор к позе: цвет клеточек у пледа */
-.pre-option { padding: 10px 12px; border-radius: 14px; background: var(--paper); font-size: 15px; }
+.pre-option { padding: 12px 14px; border-radius: 14px; background: none; box-shadow: inset 0 0 0 1.5px #dcd9d0; font-size: 15px; }
 .pre-option[hidden] { display: none; }
 .pre-option__head b { font-weight: 400; color: #6c6a64; }
 .pre-option__list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.pre-option__dot { width: 30px; height: 30px; padding: 0; border: 2px solid var(--paper); border-radius: 50%; box-shadow: 0 0 0 1px #d4d1c6; cursor: pointer; }
+.pre-option__dot { width: 30px; height: 30px; padding: 0; border: 2px solid var(--paper); border-radius: 50%; corner-shape: round; box-shadow: 0 0 0 1px #d4d1c6; cursor: pointer; }
 .pre-option__dot.is-active { box-shadow: 0 0 0 2px var(--ink); }
 /* картинки (экраны квакбука) — крупнее и квадратиком, чтобы было видно, что на экране */
 .pre-option__dot--img, .pre-option__list:has(.pre-option__dot--img) .pre-option__dot { width: 44px; height: 44px; border-radius: 10px; }
@@ -100,30 +121,50 @@
 .pre-card__note { margin: 0; font-size: 15px; color: #6c6a64; }
 
 /* Внизу: жабки, которых нет в галерее, — ссылка на альбом */
-.pre-more { display: flex; flex-direction: column; align-items: center; gap: 18px; max-width: 760px; margin: 56px auto 0; padding: 0 var(--gutter); text-align: center; }
-.pre-more p { margin: 0; }
-.pre-more p a { border-bottom: 1px solid currentColor; }
+.pre-more { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px 64px; margin: 80px var(--gutter) 96px; padding: 48px clamp(28px, calc(5 * var(--vw)), 72px); border-radius: var(--radius-l); corner-shape: squircle; background: var(--white); overflow: hidden; } /* белая плашка с веером фото */
+.pre-more__text { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; max-width: 600px; }
+.pre-more__title { margin: 0; font-family: 'Krug', Arial, sans-serif; font-size: 40px; font-weight: 400; line-height: 1; letter-spacing: -.04em; }
+.pre-more p { margin: 0; line-height: 1.35; }
+.pre-more__fan { position: relative; width: 400px; height: 260px; }
+.pre-more__fan img { position: absolute; top: 10px; width: 170px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); corner-shape: squircle; box-shadow: 0 0 0 5px var(--white); } /* без теней: белый вырез отделяет фото друг от друга */
+.pre-more__fan img:nth-child(1) { left: 0; top: 30px; transform: rotate(-9deg); }
+.pre-more__fan img:nth-child(2) { left: 115px; z-index: 1; transform: rotate(2deg); }
+.pre-more__fan img:nth-child(3) { right: 0; top: 34px; transform: rotate(10deg); }
+@media (max-width: 959px) {
+  .pre-more { grid-template-columns: minmax(0, 1fr); padding: 32px 24px 0; }
+  .pre-more__fan { justify-self: center; width: 300px; height: 190px; margin-bottom: -40px; }
+  .pre-more__fan img { width: 130px; }
+  .pre-more__fan img:nth-child(2) { left: 85px; }
+}
+@media (max-width: 639px) {
+  .pre-more { margin-top: 56px; margin-bottom: 64px; }
+  .pre-more__title { font-size: 30px; }
+  .pre-more .btn { align-self: stretch; }
+}
+
 .pre-more p a:hover { opacity: .65; }
 
 /* Полоса внизу — только на телефоне и планшете */
 .pre-bar { display: none; }
 
 @media (max-width: 959px) {
-  .pre { grid-template-columns: minmax(0, 1fr); }
+  .pre { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+  .pre > .pre-head, .pre__gallery, .pre__side { grid-column: 1; grid-row: auto; }
   .pre__side { position: static; }
-  .pre-step__list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-  .pre-bar { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 10px; margin: 0 calc(var(--gutter) * -1); padding: 10px var(--gutter); background: var(--paper); box-shadow: 0 -4px 16px rgba(0, 0, 0, .08); color: var(--ink); text-decoration: none; }
+  .pre-step__list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 10px; }
+  .pre-bar { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 10px; margin: 0 calc(var(--gutter) * -1); padding: 10px var(--gutter); background: var(--paper); color: var(--ink); text-decoration: none; }
+  .pre-bar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; background: linear-gradient(rgba(251, 248, 239, 0), var(--paper)); pointer-events: none; } /* фейд сверху вместо тени */
   .pre-bar__picks { display: flex; flex: 1 1 auto; min-width: 0; gap: 4px; overflow: hidden; }
-  .pre-bar__picks img, .pre-bar__picks .pre-pick__sw { flex: 0 0 auto; width: clamp(27px, 7vw, 40px); height: clamp(27px, 7vw, 40px); border-radius: 8px; object-fit: cover; }
+  .pre-bar__picks img, .pre-bar__picks .pre-pick__sw { flex: 0 0 auto; width: clamp(27px, calc(7 * var(--vw)), 40px); height: clamp(27px, calc(7 * var(--vw)), 40px); border-radius: 8px; object-fit: cover; }
   .pre-bar__price { flex: none; font-size: 16px; white-space: nowrap; }
-  .pre-bar__go { flex: none; padding: 10px 12px; border-radius: 12px; background: var(--olive); font-size: 15px; white-space: nowrap; }
+  .pre-bar__go { flex: none; padding: 10px 12px; border-radius: 12px; background: var(--forest); color: var(--white); font-weight: 700; font-size: 15px; white-space: nowrap; }
   .to-top { bottom: 84px; }
 }
 @media (max-width: 639px) {
-  .pre-step__title { font-size: 22px; }
   .pre-step__head { flex-wrap: wrap; gap: 8px 12px; }
-  .pre__random { min-height: 36px; gap: 6px; padding: 6px 10px; font-size: 12px; line-height: 1.25; }
-  .pre__random svg { flex: none; width: 15px; height: 15px; }
+  .pre > .pre-head .title { font-size: 34px; }
+  .pre__random svg { width: 22px; height: 22px; }
+  .pre-sum { padding: 18px; }
   .pre-step__list, .pre-step--color .pre-step__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lightbox__bar { bottom: 34px; padding-left: 14px; gap: 10px; }
   .lightbox__caption { font-size: 15px; }
@@ -131,9 +172,11 @@
 
 /* Плитка: клик по фото выбирает, «Подробнее» / «Крупнее» — открыть карточку или фото целиком */
 .pre-opt__wrap { position: relative; }
-.pre-opt__more { position: absolute; right: 8px; bottom: 8px; padding: 5px 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .88); color: var(--ink); font: inherit; font-size: 13px; line-height: 1.2; box-shadow: 0 1px 4px rgba(0, 0, 0, .12); cursor: pointer; opacity: .85; transition: opacity .15s, background .15s; }
-.pre-opt__more:hover { opacity: 1; background: #fff; }
-.pre-step__title b { font-weight: 400; }
+/* лупа в правом нижнем углу фото — белая кнопка как контролы сайта, ховер оливковой обводкой */
+.pre-opt__more { position: absolute; z-index: 1; right: 12px; bottom: 12px; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: var(--radius-btn); corner-shape: squircle; background: var(--white); color: var(--ink); cursor: pointer; transition: box-shadow .5s ease, color .5s ease; }
+.pre-opt__more:hover { color: rgba(38, 44, 33, .55); transition-duration: 0s; }
+.pre-opt__more svg { width: 20px; height: 20px; }
+.pre-step__title b { font-weight: inherit; }
 .pre-step[hidden] { display: none; }
 /* Шаг «свой выбор к позе»: экраны (фото) и цвета/значки квадратиками */
 .pre-step--option .pre-step__list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
@@ -144,18 +187,19 @@
 }
 .pre-opt__swatch { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 44px; }
 .pre-opt__swatch--icon { background: #fff; }
-.pre-pick__sw { display: flex; flex: none; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 10px; background: #fff; font-size: 30px; font-style: normal; }
+.pre-pick__sw { display: flex; flex: none; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 14px; background: #fff; font-size: 30px; font-style: normal; }
 .pre-bar__picks .pre-pick__sw { font-size: 16px; }
 .pre-bar[hidden] { display: none; }
 @media (max-width: 639px) {
-  .pre-opt__more:not(.pre-opt__more--zoom) { right: 5px; bottom: 5px; padding: 4px 8px; font-size: 11px; }
+  .pre-opt__more { right: 8px; bottom: 8px; width: 34px; height: 34px; }
   .pre-sum__total, .pre-sum__total .price { font-size: 19px; }
-  .pre-opt__foot { flex-wrap: wrap; gap: 4px 8px; overflow-wrap: anywhere; }
+  .pre-opt__name { overflow-wrap: anywhere; }
 }
 
 /* Итог с кнопкой прилипает к низу окна, если «Ваша жабка» не помещается по высоте */
 @media (min-width: 960px) {
-  .pre-sum__foot { position: sticky; bottom: 0; border-radius: 0 0 var(--radius) var(--radius); display: flex; flex-direction: column; gap: 12px; margin: 0 -18px -18px; padding: 12px 18px 18px; background: #ebe8e0; box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, .12); }
+  .pre-sum__foot { position: sticky; bottom: 0; border-radius: 0 0 var(--radius) var(--radius); corner-shape: squircle; display: flex; flex-direction: column; gap: 12px; margin: 0 -24px -24px; padding: 12px 24px 24px; background: var(--white); }
+  .pre-sum__foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; background: linear-gradient(rgba(255, 255, 255, 0), var(--white)); pointer-events: none; } /* итог прилип к низу — список над ним уходит в фейд */
 }
 @media (max-width: 959px) {
   .pre-sum__foot { display: flex; flex-direction: column; gap: 12px; }
@@ -163,10 +207,16 @@
 
 /* Галочки под плитками убраны: выбранное видно по рамке вокруг фото и жирному названию */
 .pre-opt__check { display: none; }
-.pre-opt.is-active .pre-opt__title { font-weight: 700; }
-/* Лупа вместо «Крупнее» */
-.pre-opt__more--zoom { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; }
-.pre-opt__more--zoom svg { width: 17px; height: 17px; }
+.pre-opt.is-active .pre-opt__title { font-weight: 800; }
 /* белый и светлые цвета видны благодаря рамке; картинки .png без фона — на белом, целиком */
 .pre-opt__swatch { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
 .pre-step--option .pre-opt__img img[src$=".png"] { object-fit: contain; padding: 14px; background: #fff; }
+@media (min-width: 960px) and (max-width: 1199px) {
+  .pre { column-gap: 24px; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
+}
+
+/* Лупа появляется только при наведении на плитку (на тач-устройствах видна всегда) */
+@media (hover: hover) {
+  .pre-opt__more { opacity: 0; transition: color .5s ease; } /* появляется и прячется мгновенно */
+  .pre-opt__wrap:hover .pre-opt__more, .pre-opt__more:focus-visible { opacity: 1; }
+}

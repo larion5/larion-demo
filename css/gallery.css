@@ -1,19 +1,25 @@
 /* Галерея: gallery.html, логика в js/gallery.js, фото в data/gallery.js */
-.gal-head { padding: 40px var(--gutter) 0; text-align: center; }
+.gal-head { padding: var(--page-top) var(--gutter) 0; text-align: center; }
+.gal-head .title { text-align: center; }
 
 /* Вкладки разделов */
 .gal-tabs { position: sticky; top: var(--header-h); z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 20px var(--gutter); background: var(--paper); scroll-margin-top: var(--header-h); }
-.gal-tabs a { padding: 10px 20px; border: 1px solid #d4d1c6; border-radius: 999px; background: var(--white); font-size: 18px; line-height: 1.2; transition: background .15s, border-color .15s; }
-.gal-tabs a:hover { border-color: var(--ink); }
-.gal-tabs a.is-active { border-color: var(--olive); background: var(--olive); }
+.gal-tabs a { display: flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: var(--radius-btn); corner-shape: squircle; background: var(--white); font-size: 19px; font-weight: 600; line-height: 1.2; transition: color .5s ease, box-shadow .5s ease; }
+.gal-tabs a:hover { color: rgba(38, 44, 33, .55); box-shadow: inset 0 0 0 2px var(--olive); transition-duration: 0s; }
+.gal-tabs a.is-active { background: var(--olive); font-weight: 700; color: var(--ink); box-shadow: none; }
+@media (max-width: 639px) {
+  .gal-tabs a { min-height: 44px; padding: 0 16px; font-size: 16px; }
+}
 
 .gal-part { padding: 0 var(--gutter); }
 .gal-part[hidden] { display: none; }
-.gal-lead { max-width: 760px; margin: 0 auto 28px; text-align: center; }
-.gal-empty { max-width: 560px; margin: 40px auto; padding: 40px 24px; border-radius: var(--radius); background: #ebe8e0; color: #6c6a64; text-align: center; }
+.gal-leads { max-width: calc(860px + 2 * var(--gutter)); margin: 0 auto; padding: 8px var(--gutter) 48px; } /* текст открытого раздела под вкладками */
+.gal-lead { margin: 0; font-size: 20px; font-weight: 400; line-height: 1.4; text-align: center; }
+@media (max-width: 639px) { .gal-lead { font-size: 16px; } }
+.gal-empty { max-width: 560px; margin: 40px auto; padding: 40px 24px; border-radius: var(--radius); corner-shape: squircle; background: #ebe8e0; color: #6c6a64; text-align: center; }
 
 /* Кнопка-фото: клик открывает просмотр */
-.gal-photo { display: block; width: 100%; padding: 0; border: 0; overflow: hidden; border-radius: var(--radius); background: #e6e3da; cursor: zoom-in; }
+.gal-photo { display: block; width: 100%; padding: 0; border: 0; overflow: hidden; border-radius: var(--radius); corner-shape: squircle; background: #e6e3da; cursor: zoom-in; }
 .gal-photo img { display: block; width: 100%; height: auto; transition: transform .3s ease; }
 @media (hover: hover) and (pointer: fine) {
   .gal-photo:hover img { transform: scale(1.03); }
@@ -27,7 +33,7 @@
 /* Мистери фрокс: коллекция — заголовок с датой, текст, ряд квадратных фото */
 .gal-mystery { display: flex; flex-direction: column; gap: 48px; }
 .gal-col__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
-.gal-col__head h2, .gal-ex h2 { margin: 0; font-family: inherit; font-size: 26px; font-weight: 700; }
+.gal-col__head h2, .gal-ex h2 { margin: 0; font-family: var(--font-accent); font-size: 26px; font-weight: 700; }
 .gal-col__date { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--olive); font-size: 15px; }
 .gal-col__text { max-width: 760px; margin: 10px 0 0; }
 /* обложки слева (span считает js/gallery.js по размеру фото), квадратики справа от них и дальше ниже */
@@ -45,16 +51,16 @@
 .gal-ex__count { position: absolute; right: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .88); font-size: 13px; }
 
 @media (max-width: 639px) {
-  .gal-head { padding-top: 24px; }
+  .gal-head { }
   .gal-tabs { flex-wrap: nowrap; gap: 4px; padding: 12px 6px; }
-  .gal-tabs a { flex: none; padding: 8px clamp(6px, 2vw, 11px); font-size: clamp(11px, 4vw, 14px); white-space: nowrap; }
+  .gal-tabs a { flex: none; min-height: 40px; padding: 0 clamp(8px, calc(3 * var(--vw)), 14px); font-size: clamp(12px, calc(4 * var(--vw)), 15px); white-space: nowrap; }
   .gal-hunt { columns: 2; column-gap: 10px; }
   .gal-hunt .gal-photo { margin-bottom: 10px; }
   .gal-col__body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
 
 /* приписка о повторе и секретная жабка под спойлером */
-.gal-lead + .gal-note { margin-top: -16px; padding: 10px 16px; border-radius: 14px; background: #ebe8e0; font-size: 16px; }
+.gal-note { margin-top: 0; padding: 10px 16px; border-radius: 14px; background: #ebe8e0; font-size: 16px; }
 .gal-secret { position: relative; cursor: pointer; }
 .gal-secret img, .gal-secret video { filter: blur(18px) saturate(.6); transform: scale(1.15); transition: filter .4s ease, transform .4s ease; }
 .gal-secret:hover img { transform: scale(1.15); }
@@ -69,7 +75,7 @@
 /* видео в карточке эксклюзива */
 .gal-video { position: relative; cursor: pointer; }
 .gal-video video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.gal-video__sound { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .88); font-size: 16px; }
+.gal-video__sound { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; corner-shape: round; background: rgba(255, 255, 255, .88); font-size: 16px; }
 /* второе общее фото (ряд всех фигурок) и имена жабок под плитками */
 .gal-col__cover2 { max-width: 760px; margin-top: 12px; cursor: zoom-in; }
 .gal-named { margin: 0; }
@@ -77,12 +83,11 @@
 /* общие фото коллекции — слева, занимают несколько колонок сетки */
 .gal-col__cover, .gal-col__cover2 { max-width: none; margin: 0; grid-column: 1 / span var(--span, 3); grid-row: span var(--rows, 3); }
 /* ссылка «напишите мне» и плашка про секретных жабок */
-.gal-link { text-decoration: underline; text-underline-offset: 3px; }
+
 .gal-link:hover { color: var(--olive-dark, #6b7a2a); }
 /* «Секретные жабки не повторяются» — зелёной подложкой, как срок изготовления в предзаказе */
-.gal-mark { font-weight: 400; padding: 0 6px; border-radius: 6px; background: var(--olive); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.gal-mark { font-weight: 700; padding: 0 6px; border-radius: 6px; background: var(--olive-light); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 /* короткий текст эксклюзива на больших экранах в одну строку */
-.gal-lead--wide { max-width: none; }
 
 /* Телефон: в мистери фрокс плитки помельче — по три в ряд, общие фото коллекции на всю ширину (заметка Леры) */
 @media (max-width: 639px) {
@@ -95,3 +100,33 @@
   .gal-secret__label { font-size: 13px; padding: 4px; }
   .gal-secret__label small { display: none; }
 }
+
+/* Мистери фрокс: одна и та же сетка у каждой коллекции — фиксированное число колонок,
+   общее фото всегда квадрат 2×2 слева, ряд всех фигурок — 2×1, остальные плитки квадратные,
+   имена жабок — плашкой поверх фото, чтобы ряды не разъезжались по высоте */
+.gal-col__body { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: stretch; gap: 12px; }
+@media (max-width: 1199px) { .gal-col__body { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 959px) { .gal-col__body { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.gal-col__body .gal-col__cover { grid-column: span 2; grid-row: span 2; aspect-ratio: 1; }
+.gal-col__body .gal-col__cover2 { grid-column: span 2; grid-row: span 1; aspect-ratio: auto; }
+.gal-col__body :is(.gal-col__cover, .gal-col__cover2) img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; } /* постеры коллекций — заголовок сверху не срезаем */
+.gal-col__body :is(.gal-col__cover, .gal-col__cover2) { position: relative; }
+.gal-named { position: relative; }
+.gal-named figcaption { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); margin: 0; padding: 4px 10px; border-radius: 10px; background: rgba(255, 255, 255, .9); font-size: 14px; font-weight: 600; line-height: 1.2; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+@media (max-width: 639px) {
+  .gal-col__body { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .gal-col__body .gal-col__cover { grid-column: span 3; grid-row: span 3; }
+  .gal-col__body .gal-col__cover2 { grid-column: span 3; grid-row: span 1; }
+  .gal-named figcaption { left: 4px; bottom: 4px; max-width: calc(100% - 8px); padding: 2px 6px; border-radius: 6px; font-size: 11px; }
+}
+
+/* Коллекции мистери фрокс — каждая на белой плашке; заголовок как подзаголовки сайта, дата — тёмный бейдж */
+.gal-col { padding: clamp(24px, calc(3 * var(--vw)), 40px); border-radius: var(--radius-l); corner-shape: squircle; background: var(--white); }
+.gal-mystery { gap: 24px; }
+.gal-col__head { align-items: center; gap: 8px 14px; }
+.gal-col__head h2, .gal-ex h2 { font-size: var(--fs-subtitle); font-weight: 800; line-height: 1.15; }
+.gal-col__date { padding: 4px 12px; border-radius: var(--radius-btn); corner-shape: squircle; background: var(--forest); color: var(--white); font-size: 17px; font-weight: 800; line-height: 1.3; }
+.gal-col__text { margin-top: 12px; font-size: var(--fs-text); line-height: 1.4; }
+.gal-col__body { margin-top: 24px; }
+.gal-col .gal-photo { background: #eeebe3; }
+@media (max-width: 639px) { .gal-col { padding: 18px; } .gal-col__date { font-size: 14px; padding: 3px 10px; } }

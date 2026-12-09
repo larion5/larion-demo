@@ -18,8 +18,8 @@
  function finish(form,root){
   var error=null, items=root.querySelectorAll('.cart__item');
   if(!items.length)error='Добавьте товар для проверки оформления.';
-  else if(!form.elements.email.value.trim().match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/))error='Укажите почту или нажмите «Заполнить пример заказа».';
-  else if(!form.elements.consent.checked)error='Отметьте галочку согласия и снова нажмите «Проверить оформление».';
+  else if(!form.elements.email.value.trim().match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/))error='Укажите почту или нажмите «Заполнить пример» на тёмной плашке сверху.';
+  else if(!form.elements.consent.checked)error='Отметьте галочку согласия и снова нажмите «Оформить заказ».';
   else if(form.elements.preorderConsent.required&&!form.elements.preorderConsent.checked)error='Подтвердите, что изделие ручной работы может немного отличаться от фото.';
   var ship=root.querySelector('[data-ship]');
   if(!error&&ship&&!ship.hidden){
@@ -54,8 +54,8 @@
   var note=form.querySelector('[data-cart-note]');
   note.hidden=false;
   note.textContent=form.elements.consent.checked
-   ? 'Пример заполнен. Нажмите «Проверить оформление».'
-   : 'Пример заполнен. Отметьте галочку согласия и нажмите «Проверить оформление».';
+   ? 'Пример заполнен. Нажмите «Оформить заказ».'
+   : 'Пример заполнен. Отметьте галочку согласия и нажмите «Оформить заказ».';
  });
  window.LarionDemo={request:request,finish:finish,memory:memory,calls:calls,lastResult:null};
  window.fetch=function(){return Promise.reject(new Error('Network disabled in Larion demo'));};
@@ -63,7 +63,13 @@
  if(navigator.sendBeacon)navigator.sendBeacon=function(){return false;};
  document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var href=a.getAttribute('href')||'';if(/^(https?:|mailto:|tel:|tg:)/i.test(href)||href==='#demo-contact'||/^(admin|api|server)\//.test(href)){e.preventDefault();e.stopImmediatePropagation();say('Демо: внешние переходы, связь и серверные действия отключены.');}},true);
  document.addEventListener('DOMContentLoaded',function(){
-  var bar=document.createElement('div');bar.className='demo-bar';bar.innerHTML='<b>ДЕМО LARION</b><span>Только проверка интерфейса · без оплаты и отправки заказов</span><button type="button" data-demo-fill>Заполнить пример</button><button type="button" data-demo-reset>Сбросить демо</button>';document.body.prepend(bar);
+  // Закрыли крестиком — не показываем при переходах по страницам (в этой вкладке), пока страницу не обновят.
+  var CLOSED='larion_demo_bar_closed';
+  var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
+  try{if(nav.type==='reload')sessionStorage.removeItem(CLOSED);}catch(e){}
+  var wasClosed=false;try{wasClosed=sessionStorage.getItem(CLOSED)==='1';}catch(e){}
+  if(wasClosed){document.documentElement.classList.add('demo-bar-closed');document.documentElement.style.setProperty('--demo-bar-height','0px');return;}
+  var bar=document.createElement('div');bar.className='demo-bar';bar.innerHTML='<b>ДЕМО LARION</b><span>Только проверка интерфейса · без оплаты и отправки заказов</span><button type="button" data-demo-fill>Заполнить пример</button><button type="button" data-demo-reset>Сбросить демо</button><button type="button" class="demo-bar__close" data-demo-close aria-label="Скрыть демо-панель" title="Скрыть до перезагрузки">×</button>';document.body.prepend(bar);
   var topCover=document.createElement('div');
   topCover.className='demo-top-cover';
   topCover.setAttribute('aria-hidden','true');
@@ -73,6 +79,12 @@
   }
   updateBarHeight();
   new ResizeObserver(updateBarHeight).observe(bar);
+  bar.querySelector('[data-demo-close]').onclick=function(){
+   bar.remove();topCover.remove();
+   try{sessionStorage.setItem(CLOSED,'1');}catch(e){}
+   document.documentElement.classList.add('demo-bar-closed');
+   document.documentElement.style.setProperty('--demo-bar-height','0px');
+  };
   bar.querySelector('[data-demo-fill]').onclick=function(){var form=document.querySelector('[data-cart-form]');if(!form){say('Сначала откройте корзину.');return;}fillExample(form);say('Подставлены вымышленные данные. Заказ никуда не отправится.');};
   bar.querySelector('[data-demo-reset]').onclick=function(){Object.keys(localStorage).filter(function(k){return k.indexOf('larion_demo_')===0;}).forEach(function(k){localStorage.removeItem(k);});Object.keys(sessionStorage).filter(function(k){return k.indexOf('larion_demo_')===0;}).forEach(function(k){sessionStorage.removeItem(k);});location.reload();};
  });

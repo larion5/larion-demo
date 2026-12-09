@@ -18,7 +18,7 @@
   function applyLayout() {
     STAGE_W = narrow.matches ? 920 : 1240;
     CX = STAGE_W / 2;
-    RADIUS = narrow.matches ? { frog: 430, mat: 450 } : { frog: 540, mat: 560 };
+    RADIUS = narrow.matches ? { frog: 445, mat: 450 } : { frog: 585, mat: 560 };
   }
   applyLayout();
   var SIDE_DROP = { hat: 0, frog: 0, mat: 190 };   // соседние коврики ниже, чтобы не смешиваться с жабками
@@ -101,7 +101,7 @@
         slot.appendChild(img);
       } else {
         slot.classList.add('slot--none');
-        slot.textContent = kind === 'hat' ? 'без шляпы' : 'без коврика';
+        slot.textContent = kind === 'hat' ? 'Без шляпы' : 'Без коврика';
       }
       band.appendChild(slot);
       slots[kind][i] = { el: slot, img: img, item: item, anchor: a, w: w };
@@ -181,24 +181,70 @@
     return rest.charAt(0).toUpperCase() + rest.slice(1);
   }
 
+  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // Признак «уже в корзине» у предметов на сцене — галочка у самого предмета.
+  function markInCart() {
+    ['hat', 'frog', 'mat'].forEach(function (kind) {
+      slots[kind].forEach(function (s) {
+        if (!s || !s.item) return;
+        var has = inCartQty(cartId(s.item)) > 0;
+        s.el.classList.toggle('is-in-cart', has);
+      });
+    });
+  }
+  // В конструкторе шляпа «Цветочек» (559100002902) — это конкретный вариант «Ромашка» (f4)
+  function defaultOpt(p) {
+    if (!p || !p.options || !p.options.length) return null;
+    if (p.id === '559100002902') return p.options.filter(function (o) { return o.id === 'f4'; })[0] || p.options[0];
+    return null;
+  }
+  function cartId(item) {
+    var p = product(item.id);
+    var o = defaultOpt(p);
+    return o ? p.id + ':' + o.id : item.id;
+  }
+  function addItemToCart(item) {
+    var p = product(item.id);
+    var o = defaultOpt(p);
+    if (o) {
+      var plain = document.createElement('textarea');
+      plain.innerHTML = p.title;
+      var max = o.stock == null ? p.stock : o.stock;
+      cart.add(p.id + ':' + o.id, 1, { title: plain.value + ' — ' + o.title.toLowerCase(), price: p.price, image: o.image, category: p.category, max: max });
+    } else {
+      cart.add(item.id);
+    }
+  }
   function renderSummary() {
     var LABELS = ['Шляпа', 'Жабагочи', 'Коврик'];
     summary.innerHTML = [selected('hat'), selected('frog'), selected('mat')].map(function (item, i) {
       if (!item) return '<li><span class="set__kind">' + LABELS[i] + '</span><span class="set__name set__name--none">нет</span><span></span></li>';
       var p = product(item.id);
-      return '<li><span class="set__kind">' + LABELS[i] + '</span><a class="set__name" href="product.html?id=' + p.id + '">' + shortTitle(p.title, LABELS[i]) + '</a><span class="set__price">' + cart.money(p.price) + '</span></li>';
+      var o = defaultOpt(p);
+      var labelName = o ? o.title : shortTitle(p.title, LABELS[i]);
+      var has = inCartQty(cartId(item)) > 0;
+      // уже в корзине — вместо цены метка
+      return '<li' + (has ? ' class="is-in-cart"' : '') + '><span class="set__kind">' + LABELS[i] + '</span><a class="set__name" href="product.html?id=' + p.id + '">' + labelName + '</a>' + (has ? '<span class="set__in">' + CHECK + 'В корзине</span>' : '<span class="set__price">' + cart.money(p.price) + '</span>') + '</li>';
     }).join('');
     total.textContent = cart.money(current().reduce(function (s, item) { return s + product(item.id).price; }, 0));
   }
 
+  function canAddItem(item) {
+    var p = product(item.id);
+    var o = defaultOpt(p);
+    if (o) {
+      var max = o.stock == null ? p.stock : o.stock;
+      return max === null || max === undefined || inCartQty(cartId(item)) < max;
+    }
+    return cart.canAdd(item.id);
+  }
   function renderButton() {
-    if (addBtn.getAttribute('data-flash')) return;
     var items = current();
     // Кнопка кладёт только то, чего ещё нет в корзине. Так можно собрать несколько шляп и ковриков:
     // добавить набор, выбрать другую шляпу или коврик и нажать ещё раз — добавится только новое.
     var fresh = toAdd();
-    var inCart = items.filter(function (item) { return inCartQty(item.id) > 0; });
-    var soldOut = items.filter(function (item) { return !inCartQty(item.id) && !cart.canAdd(item.id); });
+    var inCart = items.filter(function (item) { return inCartQty(cartId(item)) > 0; });
+    var soldOut = items.filter(function (item) { return !inCartQty(cartId(item)) && !canAddItem(item); });
     addBtn.disabled = !fresh.length;
     addBtn.textContent = !fresh.length ? 'Уже в корзине' : (inCart.length ? 'Добавить ' + fresh.map(function (item) { return KIND_WORD[kindOf(item)]; }).join(' и ') : 'Добавить набор в корзину');
     // Заметный блок «можно взять ещё»: появляется, как только что-то из набора легло в корзину.
@@ -210,7 +256,7 @@
   var more = root.querySelector('[data-set-more]');
   function kindOf(item) { return item === selected('hat') ? 'hat' : item === selected('frog') ? 'frog' : 'mat'; }
   function inCartQty(id) { return cart.qtyOf ? cart.qtyOf(id) : 0; }
-  function toAdd() { return current().filter(function (item) { return !inCartQty(item.id) && cart.canAdd(item.id); }); }
+  function toAdd() { return current().filter(function (item) { return !inCartQty(cartId(item)) && canAddItem(item); }); }
 
   var lastKey = '';
   function refreshChoice() {
@@ -394,7 +440,10 @@
 
   function closePopup() {
     if (!popup) return;
-    popup.remove();
+    // боковой шит уезжает вправо, потом удаляется
+    var sheet = popup;
+    sheet.classList.add('is-closing');
+    setTimeout(function () { sheet.remove(); }, 400);
     popup = null;
     document.body.classList.remove('is-locked');
     if (popupFocus) popupFocus.focus();
@@ -409,8 +458,8 @@
     popup.setAttribute('aria-modal', 'true');
     popup.setAttribute('aria-label', 'Карточка товара');
     popup.innerHTML =
+      '<button class="popup__close" type="button" data-popup-close aria-label="Закрыть"></button>' + // крестик вне прокрутки — всегда виден
       '<div class="popup__box" tabindex="-1">' +
-        '<button class="popup__close" type="button" data-popup-close aria-label="Закрыть"></button>' +
         '<section class="product product--popup"></section>' +
       '</div>';
     document.body.appendChild(popup);
@@ -467,20 +516,15 @@
   });
 
   addBtn.addEventListener('click', function () {
-    toAdd().forEach(function (item) { cart.add(item.id); });
-    addBtn.setAttribute('data-flash', '1');
-    addBtn.textContent = 'Добавлено';
-    setTimeout(function () {
-      addBtn.removeAttribute('data-flash');
-      renderButton();
-    }, 1100);
+    toAdd().forEach(function (item) { addItemToCart(item); }); // кнопка сразу меняется, без «Добавлено»
   });
 
-  window.addEventListener('larion-cart-change', renderButton);
+  window.addEventListener('larion-cart-change', function () { renderSummary(); renderButton(); markInCart(); });
 
   buildBand('hat');
   buildBand('frog');
   buildBand('mat');
+  markInCart();
   draw('mat');
   draw('hat');
   draw('frog');

@@ -251,10 +251,11 @@
   }
   // Цветочки Леры ведут на «Шляпу цветочек». Проверяем по пикселям, не закрыт ли цветочек мхом.
   var FLOWER_HREF = 'product.html?id=559100002902';
+  // Возвращает цветок (или мухомор) под курсором, чтобы его можно было подсветить.
   function hitFlower(x, y) {
-    return spots.some(function (s) {
-      var z = zOf(s);
-      return s.flowers.some(function (img) {
+    for (var i = 0; i < spots.length; i++) {
+      var s = spots[i], z = zOf(s);
+      var found = s.flowers.find(function (img) {
         if (!img || alphaAt(img, x, y) <= 40) return false;
         var side = img.classList.contains('swamp__flower--side'); // в боку — поверх своего мха
         return !spots.some(function (o) {
@@ -262,11 +263,20 @@
           return alphaAt(o.el.querySelector('.swamp__moss'), x, y) > 40;
         });
       });
-    });
+      if (found) return found;
+    }
+    return null;
   }
   var hovered = null;
+  var litFlower = null;
   function setHover(s, flower) {
     field.style.cursor = s || flower ? 'pointer' : '';
+    flower = flower || null;
+    if (flower !== litFlower) {
+      if (litFlower) litFlower.classList.remove('is-lit');
+      litFlower = flower;
+      if (flower) flower.classList.add('is-lit');
+    }
     if (s === hovered) return;
     if (hovered) hovered.el.classList.remove('is-up');
     hovered = s;

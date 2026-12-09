@@ -6,9 +6,10 @@
 
   // Старая цена показывается слева от текущей, если заполнена.
   function priceHtml(p) {
-    if (p.giftcard) return '<span class="price price--any">любая сумма</span>';
-    return (p.oldPrice ? '<s class="price-old">' + money(p.oldPrice) + '</s>' : '') +
-      '<span class="price">' + money(p.price) + '</span>';
+    if (p.giftcard) return '<span class="price price--any">от ' + money(p.giftcard.min) + '</span>';
+    // крупная (актуальная) цена всегда первой, зачёркнутая — после неё
+    return '<span class="price">' + money(p.price) + '</span>' +
+      (p.oldPrice ? '<s class="price-old">' + money(p.oldPrice) + '</s>' : '');
   }
 
   function shuffle(list) {
@@ -25,8 +26,9 @@
     return '<article class="card">' +
       '<a class="card__img" href="' + url + '" aria-label="' + p.title + '"><img src="' + p.images[0] + '" alt="' + p.title + '" loading="lazy"></a>' +
       '<div class="card__body">' +
-        '<div class="card__head"><a class="card__title" href="' + url + '">' + p.title + '</a><span class="price-box">' + priceHtml(p) + '</span></div>' +
+        '<div class="card__head"><a class="card__title" href="' + url + '">' + p.title + '</a></div>' +
         '<p class="card__descr">' + p.descr + '</p>' +
+        '<div class="card__buy"><span class="price-box">' + priceHtml(p) + '</span>' +
         (p.stock === 0
           ? '<button class="btn" type="button" disabled>Нет в наличии</button>'
           : p.giftcard
@@ -36,6 +38,7 @@
           : p.options
             ? '<a class="btn" href="' + url + '">Выбрать</a>'
             : '<button class="btn" type="button" data-add="' + p.id + '">В корзину</button>') +
+        '</div>' +
       '</div>' +
     '</article>';
   }
@@ -123,11 +126,36 @@
           ? '<a href="catalog.html">Наличие</a><span aria-hidden="true">›</span><span aria-current="page">' + category.title + '</span>'
           : '<span aria-current="page">Наличие</span>');
       document.title = category ? category.title + ' | larion' : 'Каталог | larion';
+      // На компьютере помощник стоит справа от пилюль поверх пустого места: пилюлям нужна высота не меньше баблика,
+      // а без помощника («Все» или закрыт) — никакого запаса, чтобы не было пустой дыры над карточками.
+      function fitCatDescr() {
+        var bar = document.querySelector('.page > .cats'), d = document.querySelector('[data-cat-descr]');
+        if (!bar || !d) return;
+        var h = d.hidden || getComputedStyle(d).position !== 'absolute' ? 0 : d.offsetHeight + 10 + 24;
+        if (bar.style.getPropertyValue('--descr-h') === h + 'px') return;
+        bar.style.setProperty('--descr-h', h + 'px');
+        if (bar.classList.contains('is-stuck')) window.dispatchEvent(new Event('resize')); // пересчитать прилипание
+      }
       // описание раздела слева над карточками (descr у категории в data/catalog.js)
       var catDescr = document.querySelector('[data-cat-descr]');
       if (catDescr) {
-        catDescr.textContent = category && category.descr ? category.descr : '';
-        catDescr.hidden = !catDescr.textContent;
+        // описание говорит жабка: иконка справа, текст в белом «баблике»
+        var catText = category ? (category.descr || '') : 'Здесь у нас всё, что есть в наличии';
+        catDescr.querySelector('[data-cat-descr-text]').textContent = catText;
+        catDescr.hidden = !catText || catDescr.hasAttribute('data-closed');
+        if (!catDescr.hasAttribute('data-bound')) {
+          catDescr.setAttribute('data-bound', '');
+          var closeBtn = catDescr.querySelector('[data-cat-descr-close]');
+          if (closeBtn) {
+            closeBtn.addEventListener('click', function () {
+              catDescr.setAttribute('data-closed', '');
+              catDescr.hidden = true;
+              fitCatDescr();
+            });
+          }
+          window.addEventListener('resize', fitCatDescr);
+        }
+        fitCatDescr();
       }
 
       // поиск идёт по всему каталогу, а не только по открытому разделу
@@ -175,6 +203,7 @@
     });
     search.addEventListener('input', function () { state.q = search.value; state.shown = PER_PAGE; draw(); });
     sort.addEventListener('change', function () { state.sort = sort.value; state.shown = PER_PAGE; draw(); });
+    dropdown(sort);
     // Запоминаем, сколько товаров открыто, чтобы при возврате из карточки список был тот же.
     var loadMore = function () {
       state.shown += PER_PAGE;
@@ -216,9 +245,9 @@
       '<div class="kit__step"><div class="kit__head">1. Жабагочи</div><div class="kit__list">' +
         B.frogs(b).map(function (x) { return tile('data-kit-frog="' + x.id + '"', x.images[0], x.title.replace(/^Жабагочи\s*/i, '')); }).join('') + '</div></div>' +
       '<div class="kit__step"><div class="kit__head">2. Три цветочка <b data-kit-label="flowers">0 из ' + b.flowers.count + '</b></div>' +
-        '<p class="kit__hint">Нажимайте на цветочек, можно выбрать одинаковые. Нажатие на выбранный внизу — убрать.</p>' +
+        '<p class="kit__hint">Нажимайте на цветочек, можно выбрать одинаковые. Убрать — «−» на цветочке.</p>' +
         '<div class="kit__list kit__list--round">' + fl.options.map(function (o) { return tile('data-kit-flower="' + o.id + '"', o.image, o.title); }).join('') + '</div>' +
-        '<div class="kit__chosen" data-kit-chosen></div></div>' +
+        '</div>' +
       '<div class="kit__step"><div class="kit__head">3. Шляпа до ' + b.hatMaxPrice + ' ₽</div><div class="kit__list">' +
         B.hats(b).map(function (x) { return tile('data-kit-hat="' + x.id + '"', x.images[0], x.title.replace(/^Шляпа\s*/i, '')); }).join('') + '</div>' +
         '<div class="kit__sub" data-kit-hatopts hidden></div></div>' +
@@ -241,13 +270,12 @@
         var n = st.flowers.filter(function (f) { return f === t.getAttribute('data-kit-flower'); }).length;
         t.classList.toggle('is-active', n > 0);
         t.setAttribute('data-count', n > 1 ? '×' + n : '');
+        var minus = t.querySelector('.kit__minus');
+        if (n > 0 && !minus) t.insertAdjacentHTML('beforeend', '<span class="kit__minus" data-kit-unflower role="button" aria-label="Убрать один">−</span>');
+        else if (!n && minus) minus.remove();
         var have = optStock(fl, flowerOf(t.getAttribute('data-kit-flower')));
         t.classList.toggle('is-out', have === 0);
       });
-      el.querySelector('[data-kit-chosen]').innerHTML = st.flowers.map(function (f, i) {
-        var o = flowerOf(f);
-        return '<button type="button" class="kit__chip" data-kit-unflower="' + i + '" title="Убрать"><img src="' + o.image + '" alt="">' + o.title + ' ✕</button>';
-      }).join('');
       var frog = st.frog && byId(st.frog), hat = st.hat && byId(st.hat);
       el.querySelector('[data-kit-label="flowers"]').textContent = st.flowers.length + ' из ' + b.flowers.count;
       var box = el.querySelector('[data-kit-hatopts]');
@@ -264,7 +292,8 @@
     };
     el.addEventListener('click', function (e) {
       var t;
-      if ((t = e.target.closest('[data-kit-frog]'))) st.frog = t.getAttribute('data-kit-frog');
+      if ((t = e.target.closest('[data-kit-unflower]'))) { var uid = t.closest('[data-kit-flower]').getAttribute('data-kit-flower'); st.flowers.splice(st.flowers.lastIndexOf(uid), 1); }
+      else if ((t = e.target.closest('[data-kit-frog]'))) st.frog = t.getAttribute('data-kit-frog');
       else if ((t = e.target.closest('[data-kit-hat]'))) { if (st.hat !== t.getAttribute('data-kit-hat')) st.hatOpt = null; st.hat = t.getAttribute('data-kit-hat'); }
       else if ((t = e.target.closest('[data-kit-hatopt]'))) { if (t.hasAttribute('data-out')) return window.LarionSay('Этого варианта шляпы сейчас нет в наличии'); st.hatOpt = t.getAttribute('data-kit-hatopt'); }
       else if ((t = e.target.closest('[data-kit-flower]'))) {
@@ -276,7 +305,6 @@
         if (st.flowers.length >= b.flowers.count) st.flowers.shift();
         st.flowers.push(fid);
       }
-      else if ((t = e.target.closest('[data-kit-unflower]'))) st.flowers.splice(+t.getAttribute('data-kit-unflower'), 1);
       else if ((t = e.target.closest('[data-kit-add]'))) {
         if (t.classList.contains('is-wait')) return window.LarionSay(el.querySelector('[data-kit-missing]').textContent);
         var frog = byId(st.frog), hat = byId(st.hat), mat = B.mat(b);
@@ -307,8 +335,8 @@
     var ruble = '<span class="currency-symbol">₽</span>';
     return '<div class="gift" data-gift>' +
       '<div class="gift__presets">' + g.presets.map(function (v) { return '<button type="button" class="gift__preset" data-gift-sum="' + v + '">' + money(v).replace('₽', ruble) + '</button>'; }).join('') + '</div>' +
-      '<label class="gift__field"><span>Своя сумма, ' + ruble + '</span><input type="number" inputmode="numeric" min="' + g.min + '" max="' + g.max + '" step="' + g.step + '" placeholder="от ' + g.min + '" data-gift-input></label>' +
-      '<p class="gift__hint">От ' + money(g.min).replace('₽', ruble) + ', шаг ' + money(g.step).replace('₽', ruble) + '. Картинка с номером придёт на почту после оплаты.</p>' +
+      '<label class="gift__field"><span>Своя сумма, ' + ruble + '</span><span class="gift__input"><input type="number" inputmode="numeric" min="' + g.min + '" max="' + g.max + '" step="' + g.step + '" placeholder="Своя сумма" data-gift-input><i aria-hidden="true">₽</i></span></label>' +
+      '<p class="gift__hint">От ' + money(g.min).replace('₽', ruble) + ', шаг ' + money(g.step).replace('₽', ruble) + '</p>' +
       description +
       '<button class="btn" type="button" data-gift-add>Добавить в корзину</button>' +
     '</div>';
@@ -335,6 +363,8 @@
       setTimeout(function () { add.textContent = 'Добавить в корзину'; }, 1500);
     });
     input.addEventListener('input', draw);
+    // сразу выбрана первая готовая сумма
+    if (!input.value && g.presets.length) { input.value = g.presets[0]; draw(); }
   }
 
   // Остаток варианта (цветочек, цвет): у варианта своё поле stock, если Лера его задала; иначе — общий остаток товара
@@ -348,6 +378,7 @@
     // У остальных (руки, упаковка, открытки) фото остаётся вертикальным и целым.
     var SQUARE_PHOTO = ['zhabi', 'zhabagochi', 'shlyapi', 'kovriki'];
     el.classList.toggle('product--square', SQUARE_PHOTO.indexOf(p.category) !== -1);
+    el.classList.toggle('product--one-photo', !many);
     el.innerHTML =
       '<div class="product__thumbs">' + (many ? p.images.map(function (src, i) {
         return isVideo(src)
@@ -361,7 +392,7 @@
       '</div>' +
       '<div class="product__info">' +
         '<h1>' + p.title + '</h1>' +
-        '<div class="price-box">' + priceHtml(p) + '</div>' +
+        (p.giftcard ? '' : '<div class="price-box">' + priceHtml(p) + '</div>') +
         (p.stock > 0 ? '<div class="stock">В наличии ' + p.stock + ' шт</div>' : '') +
         (p.stock === 0
           // проданный товар по прямой ссылке: жабку — заказать похожую через предзаказ, остальное — «скоро сделаю ещё»
@@ -383,7 +414,7 @@
             : '<button class="btn" type="button" data-add="' + p.id + '">Добавить в корзину</button>') +
         (content.before && (p.stock === 0 || (!p.giftcard && !p.bundle)) ? '<div class="product__text">' + content.before + '</div>' : '') +
         (content.specs.length
-          ? '<details class="specs"><summary>Характеристики</summary><ul>' + content.specs.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></details>'
+          ? '<div class="specs"><h3 class="specs__title">Характеристики</h3><ul>' + content.specs.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></div>'
           : '') +
         (content.after ? '<div class="product__text">' + content.after + '</div>' : '') +
       '</div>';
@@ -398,6 +429,9 @@
     var drawOptStock = function () {
       var box = el.querySelector('.stock'), n = optStock(p, p.options[optIndex]);
       if (box && n !== null) box.textContent = 'В наличии ' + n + ' шт';
+      // степпер показывается для выбранного цветочка, если он уже в корзине (js/cart.js)
+      var ab = el.querySelector('[data-add-opt]');
+      if (ab) { ab.setAttribute('data-opt-id', p.id + ':' + p.options[optIndex].id); if (window.LarionCart) window.LarionCart.refresh(); }
     };
     if (p.options) {
       drawOptStock();
@@ -419,8 +453,6 @@
         var plain = document.createElement('textarea');
         plain.innerHTML = p.title;
         window.LarionCart.add(p.id + ':' + o.id, 1, { title: plain.value + ' — ' + o.title.toLowerCase(), price: p.price, image: o.image, category: p.category, max: optStock(p, o) });
-        add.textContent = 'Добавлено';
-        setTimeout(function () { add.textContent = 'Добавить в корзину'; }, 1200);
       });
     }
     // во весь экран открываются только фото, видео играет прямо в карточке
@@ -590,6 +622,101 @@
     setTimeout(end, 0);
     bindMouseScroll(cats);
   })();
+  // Прилипшие разделы каталога: на компьютере справа от пилюль место под помощника, а когда пилюли прилипли к шапке —
+  // они встают в одну строку без запаса. Разницу в высоте отдаём отступом снизу, чтобы карточки не дёргались.
+  (function () {
+    var bar = document.querySelector('.page > .cats');
+    if (!bar) return;
+    var mark = document.createElement('div');
+    mark.setAttribute('aria-hidden', 'true');
+    bar.parentNode.insertBefore(mark, bar);
+    function check() {
+      var stuck = mark.getBoundingClientRect().top < (parseFloat(getComputedStyle(bar).top) || 0) - 1;
+      if (stuck === bar.classList.contains('is-stuck')) return;
+      if (stuck) {
+        var h = bar.offsetHeight;
+        bar.classList.add('is-stuck');
+        bar.style.marginBottom = Math.max(0, h - bar.offsetHeight) + 'px';
+      } else {
+        bar.classList.remove('is-stuck');
+        bar.style.marginBottom = '';
+      }
+    }
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', function () { bar.classList.remove('is-stuck'); bar.style.marginBottom = ''; check(); });
+    check();
+  })();
+
+  // Свой выпадающий список вместо системного: кнопка как поле, список — белая панель с пунктами-пилюлями.
+  // Настоящий <select> остаётся (скрыт): значение и событие change берутся из него.
+  function dropdown(select) {
+    var box = document.createElement('div');
+    box.className = 'dd';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dd__btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', select.getAttribute('aria-label') || '');
+    var list = document.createElement('ul');
+    list.className = 'dd__list';
+    list.setAttribute('role', 'listbox');
+    list.hidden = true;
+    [].forEach.call(select.options, function (o) {
+      var li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.tabIndex = -1;
+      li.dataset.value = o.value;
+      li.textContent = o.textContent;
+      list.appendChild(li);
+    });
+    box.appendChild(btn);
+    box.appendChild(list);
+    select.parentNode.insertBefore(box, select.nextSibling);
+    select.hidden = true;
+    var items = [].slice.call(list.children);
+    function sync() {
+      btn.textContent = select.options[select.selectedIndex].textContent;
+      items.forEach(function (li) { li.setAttribute('aria-selected', li.dataset.value === select.value ? 'true' : 'false'); });
+    }
+    function open() {
+      list.hidden = false;
+      box.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+      (items.filter(function (li) { return li.dataset.value === select.value; })[0] || items[0]).focus();
+    }
+    function close(focus) {
+      if (list.hidden) return;
+      list.hidden = true;
+      box.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      if (focus) btn.focus();
+    }
+    function choose(li) {
+      if (select.value !== li.dataset.value) {
+        select.value = li.dataset.value;
+        select.dispatchEvent(new Event('change'));
+      }
+      sync();
+      close(true);
+    }
+    btn.addEventListener('click', function () { if (list.hidden) open(); else close(); });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); }
+    });
+    list.addEventListener('click', function (e) { var li = e.target.closest('[role="option"]'); if (li) choose(li); });
+    list.addEventListener('keydown', function (e) {
+      var i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[Math.min(items.length - 1, i + 1)].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[Math.max(0, i - 1)].focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i !== -1) choose(items[i]); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if (e.key === 'Tab') close();
+    });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) close(); });
+    select.addEventListener('change', sync);
+    sync();
+  }
 
   function bindMouseScroll(track, narrow) {
     var down = null, moved = false;
@@ -619,4 +746,14 @@
     }, true);
     track.addEventListener('dragstart', function (e) { if (down) e.preventDefault(); });
   }
+
+  // Клик по карточке (включая текстовую область) открывает страницу товара, если не нажали на кнопку или ссылку
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.target.closest('a, button, input, select, label')) return;
+    var card = e.target.closest('.card');
+    if (!card) return;
+    var link = card.querySelector('.card__title');
+    if (link && link.href) location.href = link.href;
+  });
 })();
