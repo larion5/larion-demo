@@ -537,6 +537,7 @@
     var toNext = section.querySelector('[data-carousel-next]');
     section.hidden = false;
     track.innerHTML = list.map(cardHtml).join('');
+    track.scrollLeft = 0;
     window.LarionCart.refresh();
 
     var updateArrows = function () {
@@ -555,6 +556,14 @@
     if (section.classList.contains('related')) bindMouseScroll(track, matchMedia('(max-width: 639px)'));
     window.addEventListener('resize', updateArrows);
     updateArrows();
+    requestAnimationFrame(function () {
+      track.scrollLeft = 0;
+      updateArrows();
+    });
+    setTimeout(function () {
+      track.scrollLeft = 0;
+      updateArrows();
+    }, 80);
   }
   window.LarionShop = { fillProduct: fillProduct, carousel: carousel, available: available, shuffle: shuffle };
 

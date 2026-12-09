@@ -47,11 +47,13 @@
 .pre-opt__img { position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden; border-radius: var(--radius); corner-shape: squircle; aspect-ratio: 3 / 4; background: #e6e3da; cursor: pointer; }
 /* рамка выбора — оливковая и внутри фото, чтобы не вылезать за сетку */
 .pre-opt__img::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; box-shadow: inset 0 0 0 4px transparent; pointer-events: none; transition: box-shadow .5s ease; }
-.pre-opt:not(.is-active) :is(.pre-opt__img:hover, .pre-opt__wrap:hover .pre-opt__img)::after { box-shadow: inset 0 0 0 4px var(--olive), inset 0 0 0 7px var(--white); transition-duration: 0s; } /* ховер — светлая оливковая рамка */
+@media (hover: hover) and (pointer: fine) {
+  .pre-opt:not(.is-active) :is(.pre-opt__img:hover, .pre-opt__wrap:hover .pre-opt__img)::after { box-shadow: inset 0 0 0 4px var(--olive), inset 0 0 0 7px var(--white); transition-duration: 0s; } /* ховер — светлая оливковая рамка */
+  .pre-opt__img:hover img { transform: scale(1.04); }
+}
 .pre-opt--face .pre-opt__img { aspect-ratio: 4 / 3; }
 .pre-opt--color .pre-opt__img { aspect-ratio: 1; }
 .pre-opt__img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
-.pre-opt__img:hover img { transform: scale(1.04); }
 /* «Как на фото» в мордочке — лицо позы крупнее */
 .pre-opt--face.pre-opt--as-pose .pre-opt__img img { object-position: 50% 45%; transform: scale(1.6); }
 .pre-opt.is-active .pre-opt__img::after { box-shadow: inset 0 0 0 4px var(--forest), inset 0 0 0 7px var(--white); } /* выбранная — тёмная рамка и белая полоска между ней и фото */
