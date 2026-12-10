@@ -698,6 +698,16 @@
     var box = e.target.closest('.field');
     if (box) box.classList.remove('is-invalid');
   });
+  function scrollThenShake(first, list) {
+    var box = root.querySelector('.cart__box');
+    var br = box.getBoundingClientRect();
+    var r = first.getBoundingClientRect();
+    var alreadyInView = r.top >= br.top + 24 && r.bottom <= br.bottom - 24;
+    first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    setTimeout(function () {
+      list.forEach(shake);
+    }, alreadyInView ? 60 : 380);
+  }
   form.addEventListener('change', function (e) {
     if (e.target.type === 'checkbox') {
       var cbox = e.target.closest('.consent');
@@ -709,12 +719,11 @@
     var pendingWarning = !warn.hidden ? warn : !tip.hidden ? tip : null;
     if (pendingWarning) {
       window.LarionSay('Выберите один из вариантов в предупреждении, чтобы оформить заказ.');
-      shake(pendingWarning);
       pendingWarning.querySelector('a, button').focus({ preventScroll: true });
-      pendingWarning.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      scrollThenShake(pendingWarning, [pendingWarning]);
       return;
     }
-    // Проверяем все обязательные поля: подсвечиваем ошибки, покачиваем и перелистываем к первому ошибочному полю
+    // Проверяем все обязательные поля: подсвечиваем ошибки, перелистываем к первому ошибочному полю, а затем покачиваем
     var bad = [];
     var emailInput = form.elements.email;
     var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
@@ -751,11 +760,10 @@
     if (bad.length) {
       note.hidden = true;
       note.textContent = '';
-      bad.forEach(shake);
       var first = bad[0];
-      first.scrollIntoView({ block: 'center', behavior: 'smooth' });
       var focusEl = first.querySelector('input, textarea, button');
       if (focusEl) focusEl.focus({ preventScroll: true });
+      scrollThenShake(first, bad);
       return;
     }
     if (!window.LarionDemo.finish(form, root)) return;
