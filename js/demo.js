@@ -23,9 +23,10 @@
   else if(form.elements.preorderConsent.required&&!form.elements.preorderConsent.checked)error='Подтвердите, что изделие ручной работы может немного отличаться от фото.';
   var ship=root.querySelector('[data-ship]');
   if(!error&&ship&&!ship.hidden){
+   var way=form.querySelector('[name=shipWay]:checked').value;
    var phone=form.elements.phone;
-   if(!form.elements.name.value.trim()||phone.value.replace(/\D/g,'').length!==phone.placeholder.replace(/\D/g,'').length)error='Нажмите «Заполнить пример» или заполните вымышленные ФИО и телефон.';
-   if(!error&&form.querySelector('[name=shipWay]:checked').value==='cdek'&&!localStorage.getItem('larion_demo_cdek'))error='Выберите вымышленный пункт выдачи или «Другой способ».';
+   if(way!=='pickup'&&(!form.elements.name.value.trim()||phone.value.replace(/\D/g,'').length!==phone.placeholder.replace(/\D/g,'').length))error='Нажмите «Заполнить пример» или заполните вымышленные ФИО и телефон.';
+   if(!error&&way==='cdek'&&!localStorage.getItem('larion_demo_cdek'))error='Выберите вымышленный пункт выдачи, «Самовывоз» или «Другой способ».';
   }
   var note=root.querySelector('[data-cart-note]');note.hidden=!error;note.setAttribute('role','status');
   note.textContent=error||'';

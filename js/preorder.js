@@ -137,8 +137,8 @@
     });
   }
   // ---------- Карточка позы: как товар в каталоге (фото, цена, описание), но вместо корзины — «Выбрать»
-  var popup = null, popupFrom = null;
-  function closeCard() {
+  var popup = null, popupFrom = null, popupHistory = false;
+  function closeCard(fromPopstate) {
     if (!popup) return;
     // боковой шит уезжает вправо, потом удаляется
     var sheet = popup;
@@ -146,9 +146,15 @@
     setTimeout(function () { sheet.remove(); }, 400);
     popup = null;
     if (popupFrom) popupFrom.focus();
+    if (!fromPopstate && popupHistory) {
+      popupHistory = false;
+      try { history.back(); } catch (e) {}
+    } else if (fromPopstate) {
+      popupHistory = false;
+    }
   }
   function openCard(pose, from) {
-    closeCard();
+    if (popup) closeCard(true);
     popupFrom = from;
     var images = [pose.full || pose.photo].concat(pose.more || []);
     popup = document.createElement('div');
@@ -160,6 +166,9 @@
       '<div class="popup__box" tabindex="-1">' +
       '<section class="product product--popup"></section></div>';
     document.body.appendChild(popup); // страницу не блокируем: шит сбоку, слева всё работает
+    if (!popupHistory) {
+      try { history.pushState({ larionPosePopup: true }, ''); popupHistory = true; } catch (e) {}
+    }
     var card = popup.querySelector('.product');
     card.classList.toggle('product--one-photo', images.length < 2);
     window.LarionShop.fillProduct(card, { id: 'pose-' + pose.id, title: pose.title, price: pose.price, stock: null, category: 'zhabi', text: pose.text || '', images: images });
@@ -179,6 +188,9 @@
     });
     popup.querySelector('.popup__box').focus();
   }
+  window.addEventListener('popstate', function () {
+    if (popup) closeCard(true);
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && popup && !document.querySelector('.lightbox:not([hidden])')) closeCard();
   }, true);

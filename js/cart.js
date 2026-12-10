@@ -119,10 +119,11 @@
               '<div class="delivery__picked" data-delivery-picked hidden></div>' +
               '<button type="button" class="delivery__btn" data-delivery-open>Выбрать пункт выдачи</button>' +
               '<small class="field__error">Выберите пункт выдачи СДЭК</small></div>' +
+            '<label class="ship__way"><input type="radio" name="shipWay" value="pickup"><span><b>Самовывоз</b><small>Екатеринбург, ул. Первомайская 56. Пишите в тг и вк чтобы договориться.</small></span></label>' +
             '<label class="ship__way"><input type="radio" name="shipWay" value="other"><span><b>Другой способ</b><small>Оплатите только товары, доставку обсудим в переписке</small></span></label>' +
           '</div>' +
-          '<label class="field"><span>ФИО получателя</span><input name="name" type="text" autocomplete="name" placeholder="Иванова Мария Петровна" required><small class="field__error">Укажите фамилию, имя и отчество</small></label>' +
-          '<label class="field field--phone"><span>Телефон получателя</span><span class="phone"><span class="phone__cc"><i class="flag" data-phone-flag aria-hidden="true"></i><b data-phone-code>+7</b><i class="phone__arrow" aria-hidden="true"></i>' +
+          '<label class="field" data-recipient-field><span>ФИО получателя</span><input name="name" type="text" autocomplete="name" placeholder="Иванова Мария Петровна" required><small class="field__error">Укажите фамилию, имя и отчество</small></label>' +
+          '<label class="field field--phone" data-recipient-field><span>Телефон получателя</span><span class="phone"><span class="phone__cc"><i class="flag" data-phone-flag aria-hidden="true"></i><b data-phone-code>+7</b><i class="phone__arrow" aria-hidden="true"></i>' +
             '<select name="phoneCc" aria-label="Страна телефона"><option value="ru">Россия +7</option><option value="by">Беларусь +375</option><option value="kz">Казахстан +7</option></select></span>' +
             '<input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(000) 000-00-00" required></span><small class="field__hint" data-phone-hint>СДЭК пришлёт СМС с кодом, когда посылка приедет</small><small class="field__error" data-phone-error>Укажите номер из 10 цифр</small></label>' +
         '</fieldset>' +
@@ -138,8 +139,8 @@
         // суммы — в своей рамке, чтобы не сливались с текстом выше (просьба Леры)
         '<div class="cart__sums"><div class="cart__lines" data-cart-lines></div>' +
         '<div class="cart__total"><span>Итого</span><span data-cart-total></span></div></div>' +
-        '<label class="consent" data-preorder-consent hidden><input name="preorderConsent" type="checkbox"><span>Я осознаю, что это ручная работа и готовое изделие будет немного отличаться от заявленной картинки</span></label>' +
-        '<div class="consent"><input name="consent" type="checkbox" required aria-labelledby="consent-text"><span id="consent-text">Я даю <a href="soglasie.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> по <a href="privacy.html" target="_blank" rel="noopener">политике</a>' +
+        '<label class="consent" data-preorder-consent hidden><input name="preorderConsent" type="checkbox"><span>Я осознаю, что это ручная работа и готовое изделие будет немного отличаться от заявленной картинки<small class="field__error">Подтвердите, чтобы оформить предзаказ</small></span></label>' +
+        '<div class="consent"><input name="consent" type="checkbox" required aria-labelledby="consent-text"><span id="consent-text">Я даю <a href="soglasie.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> по <a href="privacy.html" target="_blank" rel="noopener">политике</a><small class="field__error">Поставьте галочку, чтобы оформить заказ</small>' +
           // согласие на ПДн — отдельной галочкой и отдельным документом (152-ФЗ с 01.09.2025), оферта принимается оформлением заказа (строка под галочкой)
           '</span></div>' +
         '<p class="cart__note" data-cart-note role="status" hidden></p>' +
@@ -152,7 +153,7 @@
         '<span class="cart__chat-text"><b>Где нам обКВАкать вопросики?</b></span>' +
         '<ol class="cart__chat-steps">' +
           '<li>Нажмите кнопку</li>' +
-          '<li>Текст скопируется</li>' +
+          '<li>Текст с номером заказа скопируется</li>' +
           '<li><b>Отправьте текст в диалог!</b></li>' +
         '</ol>' +
         '<span class="cart__chats">' +
@@ -358,8 +359,11 @@
     form.hidden = items.length === 0;
     root.querySelector('[data-cart-sum]').innerHTML = '<span>Сумма</span><span>' + money(total) + '</span>';
     // итог: товары + доставка (когда выбран пункт выдачи и цена посчитана)
-    // с предзаказом — приписка, что отправка после изготовления; «Другой способ» — доставку считают потом
-    var other = shipWay() === 'other';
+    // с предзаказом — приписка, что отправка после изготовления; «Самовывоз» и «Другой способ» — без выбора пункта СДЭК
+    var way = shipWay();
+    var isCdek = way === 'cdek';
+    var pickup = way === 'pickup';
+    var other = way === 'other';
     // в корзине только сертификаты — доставки нет, они приходят на почту
     var noShip = onlyGifts(items);
     var includesPreorder = hasPreorder(items);
@@ -369,9 +373,13 @@
     if (!includesPreorder) form.elements.preorderConsent.checked = false;
     root.querySelector('[data-ship-gift]').hidden = !noShip;
     root.querySelector('[data-ship]').hidden = noShip;
-    root.querySelector('[data-delivery]').hidden = other || noShip;
-    root.querySelector('[data-phone-hint]').hidden = other || noShip;
-    var dPrice = !other && !noShip && delivery && delivery.price != null ? delivery.price : null;
+    root.querySelector('[data-delivery]').hidden = !isCdek || noShip;
+    root.querySelector('[data-phone-hint]').hidden = !isCdek || noShip;
+    var needRecipient = !noShip && !pickup;
+    root.querySelectorAll('[data-recipient-field]').forEach(function (el) { el.hidden = !needRecipient; });
+    form.elements.name.required = needRecipient;
+    form.elements.phone.required = needRecipient;
+    var dPrice = isCdek && !noShip && delivery && delivery.price != null ? delivery.price : null;
     // сертификатом оплачиваются товары (кроме самих сертификатов) и доставка
     var giftSum = items.reduce(function (s, i) { return s + (/^gift:/.test(i.id) ? i.qty * productOf(i).price : 0); }, 0);
     var certOff = cert ? Math.min(cert.balance, total - giftSum + (dPrice || 0)) : 0;
@@ -379,7 +387,7 @@
     drawCert(certOff);
     root.querySelector('[data-cart-lines]').innerHTML =
       '<div><span>Товары</span><span>' + money(total) + '</span></div>' +
-      (noShip ? '' : '<div><span>Доставка</span><span>' + (other ? 'обсудим в переписке' : dPrice != null ? money(dPrice) : 'выберите пункт') + '</span></div>') +
+      (noShip ? '' : '<div><span>Доставка</span><span>' + (pickup ? 'бесплатно' : other ? 'обсудим в переписке' : dPrice != null ? money(dPrice) : 'выберите пункт') + '</span></div>') +
       (certOff ? '<div class="cart__line-cert"><span>Сертификат</span><span>−' + money(certOff) + '</span></div>' : '');
     root.querySelector('[data-cart-total]').textContent = money(checkoutTotal);
     lastGoods = items.map(function (i) { return { id: i.id, qty: i.qty }; });
@@ -665,6 +673,12 @@
     box.classList.toggle('is-invalid', !ok);
     return ok;
   }
+  function shake(el) {
+    if (!el) return;
+    el.classList.remove('is-shake');
+    void el.offsetWidth;
+    el.classList.add('is-shake');
+  }
 
   // Что человек уже ввёл, хранится в браузере: ушёл читать политику или в каталог, вернулся — всё на месте.
   // После успешного заказа стираем.
@@ -684,13 +698,64 @@
     var box = e.target.closest('.field');
     if (box) box.classList.remove('is-invalid');
   });
+  form.addEventListener('change', function (e) {
+    if (e.target.type === 'checkbox') {
+      var cbox = e.target.closest('.consent');
+      if (cbox && e.target.checked) cbox.classList.remove('is-invalid');
+    }
+  });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var pendingWarning = !warn.hidden ? warn : !tip.hidden ? tip : null;
     if (pendingWarning) {
       window.LarionSay('Выберите один из вариантов в предупреждении, чтобы оформить заказ.');
+      shake(pendingWarning);
       pendingWarning.querySelector('a, button').focus({ preventScroll: true });
-      pendingWarning.scrollIntoView({ block: 'center' });
+      pendingWarning.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    // Проверяем все обязательные поля: подсвечиваем ошибки, покачиваем и перелистываем к первому ошибочному полю
+    var bad = [];
+    var emailInput = form.elements.email;
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
+    if (!mark(emailInput, emailOk)) bad.push(emailInput.closest('.field'));
+
+    var shipEl = root.querySelector('[data-ship]');
+    if (shipEl && !shipEl.hidden) {
+      var way = shipWay();
+      if (way === 'cdek') {
+        var cdekOk = Boolean(delivery);
+        dBox.classList.toggle('is-invalid', !cdekOk);
+        if (!cdekOk) bad.push(dBox);
+      } else {
+        dBox.classList.remove('is-invalid');
+      }
+      if (way !== 'pickup') {
+        var nameInput = form.elements.name;
+        if (!mark(nameInput, Boolean(nameInput.value.trim()))) bad.push(nameInput.closest('.field'));
+        var phoneOk = phone.value.replace(/\D/g, '').length === phone.placeholder.replace(/\D/g, '').length;
+        if (!mark(phone, phoneOk)) bad.push(phone.closest('.field'));
+      } else {
+        mark(form.elements.name, true);
+        mark(phone, true);
+      }
+    }
+    if (form.elements.preorderConsent.required) {
+      if (!mark(form.elements.preorderConsent, form.elements.preorderConsent.checked)) {
+        bad.push(form.elements.preorderConsent.closest('.consent'));
+      }
+    }
+    if (!mark(form.elements.consent, form.elements.consent.checked)) {
+      bad.push(form.elements.consent.closest('.consent'));
+    }
+    if (bad.length) {
+      note.hidden = true;
+      note.textContent = '';
+      bad.forEach(shake);
+      var first = bad[0];
+      first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      var focusEl = first.querySelector('input, textarea, button');
+      if (focusEl) focusEl.focus({ preventScroll: true });
       return;
     }
     if (!window.LarionDemo.finish(form, root)) return;
@@ -967,7 +1032,13 @@
   // Способ доставки: СДЭК (по умолчанию) или «Другой способ — договоримся». Помним выбор в браузере.
   var WAY_KEY = 'larion_demo_ship_way';
   function shipWay() { var r = form.querySelector('input[name=shipWay]:checked'); return r ? r.value : 'cdek'; }
-  try { if (localStorage.getItem(WAY_KEY) === 'other') form.querySelector('input[name=shipWay][value=other]').checked = true; } catch (e) {}
+  try {
+    var savedWay = localStorage.getItem(WAY_KEY);
+    if (savedWay === 'other' || savedWay === 'pickup') {
+      var savedRadio = form.querySelector('input[name=shipWay][value="' + savedWay + '"]');
+      if (savedRadio) savedRadio.checked = true;
+    }
+  } catch (e) {}
   form.addEventListener('change', function (e) {
     if (e.target.name !== 'shipWay') return;
     try { localStorage.setItem(WAY_KEY, shipWay()); } catch (err) {}
