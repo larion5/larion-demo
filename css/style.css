@@ -940,6 +940,7 @@ h1, h2, .title, .subtitle { color: var(--forest); } /* все заголовки
 .cart__close::before { transform: rotate(45deg); }
 .cart__close::after { transform: rotate(-45deg); }
 .cart__box { position: absolute; top: 0; right: 0; bottom: 0; width: min(600px, 100%); margin: 0; overflow-y: auto; overscroll-behavior: contain; padding: 28px 28px 40px; border-radius: var(--radius-l) 0 0 var(--radius-l); corner-shape: squircle; background: var(--white); font-size: 19px; box-shadow: -16px 0 56px rgba(38, 44, 33, .22); transform: translateX(100%); transition: transform .4s cubic-bezier(.32, .72, 0, 1); }
+.cart__box:focus, .cart__thanks:focus, .cart__close:focus:not(:focus-visible) { outline: none; }
 .cart.is-open .cart__box { transform: none; }
 @media (prefers-reduced-motion: reduce) { .cart, .cart__box, .cart__close { transition: none !important; } }
 .cart__box h2 { padding-right: 64px; padding-bottom: 28px; border-bottom: 1px solid #d9d9d9; font-size: 24px; font-weight: 800; line-height: 1.3; }
@@ -1516,6 +1517,10 @@ input[type="search"]::-webkit-search-cancel-button {
 .cart__box .field { margin-bottom: 20px; }
 .cart__box .field > span:first-child { margin-bottom: 8px; font-size: 15px; font-weight: 600; color: #55534d; }
 .cart__box :is(.field input, .field textarea, .field--phone .phone, .cert-pay__form input) { height: 56px; padding: 0 16px; border: 2px solid var(--line); border-radius: var(--radius-btn); background: var(--white); font-size: 17px; outline: none; transition: border-color .5s ease; }
+.cart__box input:-webkit-autofill,
+.cart__box input:-webkit-autofill:hover,
+.cart__box input:-webkit-autofill:focus,
+.cart__box textarea:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px var(--white) inset; box-shadow: 0 0 0 1000px var(--white) inset; -webkit-text-fill-color: var(--ink); caret-color: var(--ink); transition: background-color 5000s ease-in-out 0s; }
 .cart__box .field textarea { height: auto; min-height: 88px; padding: 14px 16px; line-height: 1.4; }
 .cart__box .field--phone .phone input, .cart__box .field--phone .phone input:is(:hover, :focus) { height: 100%; padding: 0; border: 0; border-radius: 0; background: none; }
 .cart__box :is(.field input, .field textarea, .field--phone .phone, .cert-pay__form input):is(:hover, :focus, :focus-within) { border-color: var(--olive); transition-duration: 0s; }

@@ -84,7 +84,7 @@
   root.setAttribute('aria-labelledby', 'cart-title');
   root.innerHTML =
     '<button class="cart__close" type="button" data-cart-close aria-label="Закрыть">Закрыть</button>' +
-    '<div class="cart__box">' +
+    '<div class="cart__box" tabindex="-1">' +
       '<h2 id="cart-title" data-cart-title>Ваш заказ:</h2>' +
       // переключалка «Корзина / Мои заказы» — появляется, когда есть история заказов
       '<div class="cart__tabs" data-cart-tabs hidden><button type="button" class="is-active" data-cart-tab="cart">Корзина</button><button type="button" data-cart-tab="orders">Мои заказы</button></div>' +
@@ -150,7 +150,11 @@
         '<span class="cart__thanks" tabindex="-1">Спасибо! Заказ <b>№ <span data-demo-order-number></span></b> принят!</span>' +
         '<span class="cart__mail-line">Вся информация у вас на почте&nbsp;<span class="cart__mail-icon" aria-hidden="true">📩</span></span>' +
         '<span class="cart__chat-text"><b>Где нам обКВАкать вопросики?</b></span>' +
-        '<span class="cart__chat-text">Нажмите кнопку → текст скопируется → отправьте текст в диалог</span>' +
+        '<ol class="cart__chat-steps">' +
+          '<li>Нажмите кнопку</li>' +
+          '<li>Текст скопируется</li>' +
+          '<li><b>Отправьте текст в диалог!</b></li>' +
+        '</ol>' +
         '<span class="cart__chats">' +
           '<button type="button" class="cart__chat" data-demo-way="Телеграм">телеграмм</button>' +
           '<button type="button" class="cart__chat" data-demo-way="ВКонтакте">вконтакте</button>' +
@@ -504,7 +508,7 @@
     } catch (err) {}
     var screen = root.querySelector('[data-cart-copy-screen]');
     screen.hidden = false;
-    screen.querySelector('[role="status"]').textContent = 'Текст с номером заказа скопирован';
+    screen.querySelector('[role="status"]').textContent = 'Текст скопирован. Вставьте его в диалог со мной';
     setTimeout(function () {
       screen.hidden = true;
       buttons.forEach(function (el) { el.disabled = false; });
@@ -513,7 +517,7 @@
       closeButton.hidden = false;
       close();
       location.assign(contactUrls[way]);
-    }, 2000);
+    }, 4000);
   });
 
   var lastFocus;
@@ -524,7 +528,7 @@
     render();
     root.classList.add('is-open');
     document.body.classList.add('is-locked');
-    (contactPending ? confirmation.querySelector('.cart__thanks') : closeButton).focus();
+    (contactPending ? confirmation.querySelector('.cart__thanks') : root.querySelector('.cart__box')).focus({ preventScroll: true });
   }
   function close() {
     if (contactPending || contactInProgress) return;
@@ -691,7 +695,7 @@
     }
     if (!window.LarionDemo.finish(form, root)) return;
     var at = Date.now();
-    var number = 'DEMO-' + crypto.getRandomValues(new Uint32Array(1))[0].toString(16).toUpperCase().padStart(8, '0');
+    var number = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
     var orders = readOrders();
     var orderItems = read().map(function (item) {
       var product = productOf(item);
